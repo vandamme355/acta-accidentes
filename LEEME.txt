@@ -1,0 +1,7 @@
+ACTA PWA V27 — instalación
+
+Suba index.html, sw.js, manifest.webmanifest y los cuatro PNG a una misma carpeta de un alojamiento HTTPS autorizado. No necesita backend. Abra la URL de index.html en Safari, espere el indicador offline y seleccione Compartir > Añadir a pantalla de inicio > Abrir como app web (si aparece). Abra la app instalada y compruebe el modo avión. Android: Chrome > Instalar aplicación. Windows: Edge o Chrome.
+
+El borrador de V26 no migra automáticamente: exporte JSON e impórtelo en la app instalada. Safari y la app instalada pueden tener almacenamiento separado. No almacene datos policiales en dispositivos o servicios no autorizados. El borrador local no está cifrado por la app y el sistema puede eliminarlo; haga respaldos. La app no incluye envío de datos a un servidor; el alojamiento recibe solicitudes de recursos estáticos. Para compartir PDF se utiliza el menú nativo cuando es compatible; alternativa: descargar. La generación de PDF de V26 se conserva y requiere prueba en Safari.
+
+Prueba local de escritorio: python -m http.server 8000 desde esta carpeta y abra http://localhost:8000. Para iPhone use HTTPS, no una IP HTTP de red local.
