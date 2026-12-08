@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Acta de accidentes de tránsito y ferroviario",
-  "short_name": "Acta Accidentes",
+  "name": "Actas digitales",
+  "short_name": "Actas",
   "lang": "es-CL",
   "start_url": "./index.html",
   "scope": "./",

@@ -1,7 +1,11 @@
-ACTA PWA V27 — instalación
+ACTAS DIGITALES V29
 
-Suba index.html, sw.js, manifest.webmanifest y los cuatro PNG a una misma carpeta de un alojamiento HTTPS autorizado. No necesita backend. Abra la URL de index.html en Safari, espere el indicador offline y seleccione Compartir > Añadir a pantalla de inicio > Abrir como app web (si aparece). Abra la app instalada y compruebe el modo avión. Android: Chrome > Instalar aplicación. Windows: Edge o Chrome.
+Subir todos los archivos de este directorio a la raíz del repositorio acta-accidentes, reemplazando index.html, sw.js y manifest.webmanifest. Mantener GitHub Pages en main / root. No subir el ZIP ni expedientes reales.
 
-El borrador de V26 no migra automáticamente: exporte JSON e impórtelo en la app instalada. Safari y la app instalada pueden tener almacenamiento separado. No almacene datos policiales en dispositivos o servicios no autorizados. El borrador local no está cifrado por la app y el sistema puede eliminarlo; haga respaldos. La app no incluye envío de datos a un servidor; el alojamiento recibe solicitudes de recursos estáticos. Para compartir PDF se utiliza el menú nativo cuando es compatible; alternativa: descargar. La generación de PDF de V26 se conserva y requiere prueba en Safari.
+index.html: menú principal. accidentes.html: formulario de accidentes V28 con acceso al menú. victima.html: nueva declaración voluntaria. sw.js: caché de ambas actas para uso offline.
 
-Prueba local de escritorio: python -m http.server 8000 desde esta carpeta y abra http://localhost:8000. Para iPhone use HTTPS, no una IP HTTP de red local.
+Antes de actualizar, exportar borradores de accidentes a JSON. La aplicación conserva las claves de almacenamiento anteriores de accidentes; la declaración utiliza una clave independiente. Los datos no se envían a GitHub. Los borradores locales no están cifrados.
+
+En iPhone abrir el enlace HTTPS en Safari, añadir a pantalla de inicio si corresponde. Tras publicar, cerrar y abrir la app con conexión para actualizar el service worker; verificar ambas actas antes de utilizar con datos reales.
+
+Imprimir / PDF utiliza la impresión del navegador. Compartir PDF genera un archivo automáticamente; si el navegador no admite compartir archivos, descargarlo y adjuntarlo manualmente.
