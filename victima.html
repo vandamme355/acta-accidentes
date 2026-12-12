@@ -87,12 +87,13 @@
     .acta-sheet .ap-title { text-align: center; font-size: 12pt; font-weight: bold; text-decoration: underline; margin: 0 0 4mm; }
     .ap-table { border-top: 1px solid #222; border-left: 1px solid #222; break-inside: avoid; }
     .ap-row { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); break-inside: avoid; }
-    .ap-cell { border-right: 1px solid #222; border-bottom: 1px solid #222; padding: 2px 4px; min-width: 0; min-height: 17px; overflow-wrap: anywhere; white-space: pre-wrap; }
-    .ap-caption { font-weight: bold; font-size: 8pt; line-height: 1.15; }
+    .ap-cell { border-right: 1px solid #222; border-bottom: 1px solid #222; padding: 3px 5px; min-width: 0; min-height: 22px; overflow-wrap: anywhere; white-space: pre-wrap; display: flex; align-items: center; }
+    .ap-caption { font-weight: bold; font-size: 8pt; line-height: 1.2; }
     .ap-value { font-size: 9pt; font-weight: normal; line-height: 1.25; }
     .ap-heading { font-weight: bold; font-size: 9pt; background: #f2f2f2; }
-    .ap-choice { font-size: 9pt; white-space: normal; }
-    .ap-legal { font-size: 8.5pt; line-height: 1.25; margin: 0; padding: 4px; border: 1px solid #222; border-top: 0; break-inside: avoid; white-space: pre-wrap; }
+    .ap-choice { font-size: 9pt; white-space: normal; justify-content: center; }
+    .ap-choice > span { white-space: nowrap; }
+    .ap-legal { font-size: 9pt; line-height: 1.35; margin: 0; padding: 6px 7px; border: 1px solid #222; border-top: 0; break-inside: avoid; white-space: normal; overflow-wrap: anywhere; text-align: left; }
     .ap-narrative-title { font-weight: bold; text-align: center; border: 1px solid #222; border-top: 0; padding: 3px; font-size: 9pt; break-after: avoid; }
     .ap-story { min-height: 45mm; border: 1px solid #222; border-top: 0; padding: 5px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 9.5pt; line-height: 1.35; margin-bottom: 3mm; }
     .ap-section { margin-top: 3mm; break-inside: avoid; }
@@ -604,17 +605,17 @@
         L(2, 'NACIONALIDAD:'),
         V(2, 'nacionalidad'),
         L(1, 'SEXO:'),
-        V(1, 'sexo'),
+        V(2, 'sexo'),
         L(2, 'ESTADO CIVIL:'),
-        V(4, 'civil')
+        V(3, 'civil')
       ]);
       row([
-        L(2, 'FONO FIJO:'),
+        L(1, 'FONO FIJO:'),
         V(2, 'fono'),
-        L(2, 'CELULAR:'),
+        L(1, 'CELULAR:'),
         V(2, 'celular'),
         L(1, 'E-MAIL:'),
-        V(3, 'email')
+        V(5, 'email')
       ]);
       row([L(3, 'DOMICILIO PARTICULAR:'), V(9, 'dom_part')]);
       row([L(3, 'DOMICILIO COMERCIAL:'), V(9, 'dom_com')]);
@@ -627,14 +628,14 @@
       
       const legal = [...document.querySelectorAll('main .legal')];
       sheet.append(
-        el('div', 'ap-legal', legal[0].textContent),
+        el('div', 'ap-legal', legal[0].textContent.trim()),
         el('div', 'ap-narrative-title', 'RELACIÓN DE LOS HECHOS:'),
         el('div', 'ap-story', val('relato'))
       );
       
-      const warning = el('div', 'ap-legal', legal[1].textContent + '\nMISMO INDICADO EN LOS DETALLES DE LA DECLARACION.');
+      const warning = el('div', 'ap-legal', legal[1].textContent.trim());
       warning.style.borderTop = '1px solid #222';
-      sheet.append(warning, el('div', 'ap-legal', legal[2].textContent));
+      sheet.append(warning, el('div', 'ap-legal', legal[2].textContent.trim()));
       
       const prevention = el('div', 'ap-legal');
       prevention.append(
@@ -877,7 +878,9 @@
               ctx.fillStyle = s.color;
               ctx.textBaseline = 'alphabetic';
               const m = ctx.measureText(n.text);
-              const base = n.y + (n.h - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2 + m.fontBoundingBoxAscent;
+              const ascent = m.fontBoundingBoxAscent ?? m.actualBoundingBoxAscent ?? parseFloat(s.fontSize) * .8;
+              const descent = m.fontBoundingBoxDescent ?? m.actualBoundingBoxDescent ?? parseFloat(s.fontSize) * .2;
+              const base = n.y + (n.h - (ascent + descent)) / 2 + ascent;
               ctx.fillText(n.text, n.x, base);
               if (s.textDecorationLine.includes('underline') || s.textDecorationLine === 'none' && false) {
                 ctx.strokeStyle = s.color;
