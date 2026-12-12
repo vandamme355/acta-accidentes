@@ -1,0 +1,858 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#103f35">
+  <link rel="manifest" href="manifest.webmanifest">
+  <title>Acta de entrada, registro e incautación</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f1f5f3; color: #172b25; font: 15px system-ui, sans-serif; }
+    header { background: #103f35; color: white; padding: 24px max(20px, calc((100% - 1180px) / 2)); }
+    .institution { width: max-content; max-width: 100%; text-align: center; font-weight: 700; line-height: 1.5; }
+    h1 { font-size: 24px; margin: 18px 0 0; }
+    main { max-width: 1180px; margin: 20px auto; padding: 0 15px; display: grid; gap: 14px; }
+    section.panel { background: white; border: 1px solid #d5dfda; border-radius: 12px; padding: 20px; }
+    h2 { font-size: 18px; color: #154b3c; margin: 0 0 15px; }
+    p { line-height: 1.5; margin: 8px 0; }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .fieldbox { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .fieldbox > label { font-weight: 600; font-size: 13px; }
+    .wide { grid-column: 1/-1; }
+    .two { grid-column: span 2; }
+    input, textarea, select { font: inherit; color: inherit; width: 100%; min-width: 0; border: 1px solid #b9c9c2; border-radius: 7px; padding: 10px; background: white; }
+    textarea { resize: vertical; min-height: 200px; }
+    input[type=radio] { width: auto; accent-color: #155748; }
+    .check { display: flex; align-items: center; gap: 7px; }
+    .choices { display: flex; flex-wrap: wrap; gap: 12px; }
+    .actions { background: white; padding: 12px; display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; position: sticky; top: 0; z-index: 2; border-bottom: 1px solid #ccd8d2; }
+    button, .btn { font: inherit; border: 0; background: #155748; color: white; padding: 11px 14px; border-radius: 8px; cursor: pointer; text-decoration: none; text-align: center; }
+    .secondary { background: #e6eeea; color: #193e33; }
+    .signature-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .drawing { border: 1px solid #aabcb4; border-radius: 6px; overflow: hidden; background: white; }
+    .drawing canvas { display: block; width: 100%; height: auto; touch-action: none; }
+    .tools { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .hint { font-size: 13px; color: #52665e; }
+    .printvalue { display: none; }
+    .legal { font-size: 14px; }
+    .end-actions-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    [hidden] { display: none !important; }
+    .multiwrap { position: fixed; inset: 0; background: #0008; display: grid; place-items: center; z-index: 20; }
+    .multiwrap section { background: white; padding: 20px; border-radius: 10px; }
+    .multiwrap button:disabled { opacity: .5; }
+    .progress { align-self: center; font-size: 12px; color: #52665e; }
+    
+    @media (max-width: 650px) {
+      .grid, .signature-grid { grid-template-columns: 1fr; }
+      .two { grid-column: 1/-1; }
+      .actions { position: static; }
+      .end-actions-grid { grid-template-columns: 1fr 1fr; }
+      section.panel { padding: 15px; }
+    }
+    
+    @media print {
+      @page { size: A4; margin: 12mm; }
+      body { background: white; color: black; font: 10pt Arial, sans-serif; }
+      header { background: white; color: black; padding: 0; }
+      .institution { font-size: 10pt; }
+      h1 { text-align: center; font-size: 13pt; margin: 10px 0; text-transform: uppercase; }
+      main { display: block; max-width: none; margin: 0; padding: 0; }
+      section.panel { border: 0; border-radius: 0; border-bottom: 1px solid #aaa; padding: 6px 0; break-inside: auto; }
+      h2 { font-size: 10.5pt; color: black; margin: 0 0 5px; break-after: avoid; }
+      .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px 10px; }
+      .fieldbox { gap: 2px; break-inside: avoid; }
+      .fieldbox > label { font-size: 8pt; }
+      .fieldbox > input, .fieldbox > select, .fieldbox > textarea { display: none !important; }
+      .printvalue { display: block; white-space: pre-wrap; overflow-wrap: anywhere; text-decoration: underline; min-height: 1em; }
+      .wide { grid-column: 1/-1; }
+      .two { grid-column: span 2; }
+      .actions, .tools, .no-print, button { display: none !important; }
+      .legal, p { font-size: 9pt; line-height: 1.3; margin: 4px 0; }
+      .signature-grid { grid-template-columns: 1fr 1fr; gap: 16px; break-inside: avoid; }
+      .drawing { width: 65mm; max-width: 100%; border: 0; border-bottom: 1px solid #444; border-radius: 0; }
+      .drawing canvas { width: 100%; height: auto; }
+      .signature-grid label { font-size: 8pt; }
+      .check { font-size: 9pt; }
+      .choices { gap: 12px; }
+      .fieldbox.story { break-inside: auto; }
+      .story .printvalue { min-height: 50mm; text-decoration: none; }
+      .sign-panel { break-inside: avoid; }
+    }
+    
+    #acta-print { display: none; }
+    .acta-sheet { font: 9pt Arial, sans-serif; color: #111; background: white; line-height: 1.25; }
+    .acta-sheet * { box-sizing: border-box; }
+    .acta-sheet .ap-inst { width: max-content; max-width: 100%; text-align: center; font-size: 10pt; font-weight: bold; line-height: 1.25; margin-bottom: 4mm; }
+    .acta-sheet .ap-title { text-align: center; font-size: 12pt; font-weight: bold; text-decoration: underline; margin: 0 0 4mm; }
+    .ap-table { border-top: 1px solid #222; border-left: 1px solid #222; break-inside: avoid; }
+    .ap-row { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); break-inside: avoid; }
+    .ap-cell { border-right: 1px solid #222; border-bottom: 1px solid #222; padding: 3px 5px; min-width: 0; min-height: 22px; overflow-wrap: anywhere; white-space: pre-wrap; display: flex; align-items: center; }
+    .ap-caption { font-weight: bold; font-size: 7.6pt; line-height: 1.1; white-space: normal; overflow-wrap: normal; }
+    .ap-value { font-size: 9pt; font-weight: normal; line-height: 1.2; }
+    .ap-heading { font-weight: bold; font-size: 9pt; background: #f2f2f2; justify-content: flex-start; }
+    .ap-choice { font-size: 9pt; white-space: normal; justify-content: center; }
+    .ap-choice > span { white-space: nowrap; }
+    .ap-legal { font-size: 7.6pt; line-height: 1.35; margin: 0; padding: 6px 7px; border: 1px solid #222; border-top: 0; break-inside: avoid; white-space: normal; overflow-wrap: anywhere; text-align: left; }
+    .ap-narrative-title { font-weight: bold; text-align: center; border: 1px solid #222; border-top: 0; padding: 3px; font-size: 9pt; break-after: avoid; }
+    .ap-story { min-height: 45mm; border: 1px solid #222; border-top: 0; padding: 5px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 9.5pt; line-height: 1.35; margin-bottom: 3mm; }
+    .ap-section { margin-top: 3mm; break-inside: avoid; }
+    .ap-section h3 { font-size: 9pt; margin: 0 0 3px; text-decoration: underline; }
+    .ap-section p { font-size: 9pt; margin: 3px 0; line-height: 1.25; }
+    .ap-signatures { display: grid; grid-template-columns: 1fr 1fr; gap: 10mm; margin-top: 4mm; break-inside: avoid; }
+    .ap-sign { text-align: center; font-size: 8pt; }
+    .ap-sign img { display: block; width: 60mm; max-width: 100%; height: 16mm; object-fit: contain; margin: auto; }
+    .ap-sign-label { border-top: 1px solid #222; padding-top: 3px; }
+    .ap-officer { border-bottom: 1px solid #222; padding: 3px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .ap-motive { white-space: pre-wrap; overflow-wrap: anywhere; }
+    .ap-inline-check { display: inline-block; border: 1px solid #222; width: 11px; height: 11px; text-align: center; line-height: 9px; font-weight: bold; font-size: 9px; vertical-align: baseline; margin: 0 4px 0 2px; }
+    .ap-sheet .ap-row, .ap-sheet .ap-cell { break-inside: avoid; }
+    
+    @media print {
+      body > header, body > main, body > .actions, body > .multiwrap, body > .no-print { display: none !important; }
+      #acta-print { display: block !important; margin: 0; padding: 0; }
+      #acta-print .acta-sheet { width: 100%; }
+      @page { size: A4; margin: 12mm; }
+    }
+    
+    .witness-fields { grid-template-columns: 1fr 2fr; }
+    .witness-fields .two { grid-column: auto; }
+    .witness-signature { max-width: 480px; margin-top: 14px; }
+    .ap-witness { margin-top: 4mm; break-inside: avoid; }
+    .ap-witness h3 { text-decoration: none; }
+    .ap-witness-row { display: grid; grid-template-columns: 22% 50% 28%; gap: 0; break-inside: avoid; }
+    .ap-witness-cell { min-width: 0; padding: 0 3mm; display: flex; flex-direction: column; text-align: center; }
+    .ap-witness-label { font-size: 9pt; margin-bottom: 1mm; }
+    .ap-witness-value { min-height: 14mm; border-bottom: 1px solid #222; display: flex; align-items: flex-end; justify-content: center; flex: 1; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.2; padding-bottom: 1mm; }
+    .ap-witness-value img { display: block; width: 100%; height: 13mm; object-fit: contain; }
+    
+    @media (max-width: 650px) {
+      .witness-fields { grid-template-columns: 1fr; }
+      .witness-signature { max-width: 100%; }
+    }
+  
+/* V56: barras adaptables, misma distribución arriba y abajo */
+@media screen {
+  .acta-toolbar { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; align-items: stretch; width: 100%; min-width: 0; }
+  .acta-toolbar .toolbar-commands { display: contents; }
+  .acta-toolbar .toolbar-home, .acta-toolbar .toolbar-commands button { display: flex; align-items: center; justify-content: center; width: 100%; min-width: 0; min-height: 44px; margin: 0; padding: 8px 3px; font-size: 14px; line-height: 1.2; text-align: center; white-space: nowrap; box-sizing: border-box; align-self: stretch; }
+  .acta-toolbar .toolbar-extra { grid-column: 1 / -1; min-width: 0; }
+  .acta-toolbar .toolbar-extra:empty { display: none; }
+  .acta-toolbar .toolbar-extra #jump { max-width: 100%; }
+}
+@media screen and (max-width: 650px) {
+  .acta-toolbar { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .acta-toolbar.actions { padding: 8px; }
+}
+@media screen and (max-width: 300px) {
+  .acta-toolbar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media print { .acta-toolbar { display: none !important; } }
+
+/* V57: diseño común para impresión y PDF */
+#signatures {max-width:480px;margin-top:14px}
+#inmueble textarea,#vehiculo textarea {min-height:100px}
+.fc-section {margin:3mm 0;break-inside:auto}
+.fc-section h3.fc-title {font-size:10pt;text-decoration:underline;margin:0 0 2mm}
+.fc-subtitle {font-size:10pt;font-weight:bold;margin:2mm 0 1mm}
+.fc-hint {font-size:8pt;margin-bottom:2mm}
+.fc-inline {display:flex;gap:3mm;margin:2mm 0;align-items:baseline}
+.fc-item {display:flex;gap:1.5mm;align-items:baseline;min-width:0}
+.fc-label {flex-shrink:0}
+.fc-blank {border-bottom:1px solid #222;min-height:5mm;flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.fc-marks {display:flex;gap:3mm;flex-wrap:wrap;justify-content:space-around;margin:2mm 0}
+.fc-mark {white-space:nowrap;display:inline-block}
+.fc-question {margin:2mm 0 1mm;font-size:9pt;break-after:avoid}
+.fc-writing {border-bottom:1px solid #222;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.4;padding:1mm 0;font-size:9pt}
+.fc-detail {margin-bottom:2mm;break-inside:auto}
+.fc-signatures {grid-template-columns:23% 47% 30%;gap:0;margin-top:2mm}
+.fc-sign {padding:0 2mm;text-align:center;font-size:9pt}
+.fc-sign-heading {margin-bottom:1mm}
+.fc-sign-value {min-height:15mm;border-bottom:1px solid #222;display:flex;align-items:flex-end;justify-content:center;overflow-wrap:anywhere;white-space:pre-wrap}
+.fc-sign-value img {width:100%;height:14mm;object-fit:contain}
+
+.repeat-row{border:1px solid #d5dfda;border-radius:8px;padding:12px;margin:10px 0}.repeat-row .drawing,#firma_prop .drawing{max-width:480px}textarea{min-height:85px}.er-row{display:grid;grid-template-columns:1fr 1fr;gap:0;border-left:1px solid #222;border-top:1px solid #222;break-inside:avoid}.er-row:last-child{border-bottom:1px solid #222}.er-cell{border-right:1px solid #222;padding:4px;min-height:20px;white-space:pre-wrap;overflow-wrap:anywhere}.er-confirm{font-size:9pt;font-weight:bold;margin:2mm 0}.er-section{break-inside:auto}.er-signature{margin:3mm 0;break-inside:avoid}
+</style>
+</head>
+<body>
+  <header>
+    <div class="institution">
+      CARABINEROS DE CHILE<br>
+      PREF. ACONCAGUA NRO.7<br>
+      2DA. COM. SAN FELIPE
+    </div>
+    <h1>ACTA Y CERTIFICACIÓN DE ENTRADA Y REGISTRO EN LUGAR CERRADO E INCAUTACIÓN (ART. 205, 206, 211, 212 y 217 del CPP). (3)</h1>
+  </header>
+  
+  <div class="acta-toolbar actions no-print"><a class="btn secondary toolbar-home" href="index.html">← Inicio</a><div class="toolbar-commands"><button type="button" onclick="saveFile()">Guardar</button><button type="button" class="secondary" onclick="document.getElementById('load').click()">Abrir</button><button type="button" onclick="printActa()">Imprimir</button><button type="button" onclick="shareActa()">Compartir</button><button type="button" class="secondary" onclick="resetAll()">Nuevo</button></div><div class="toolbar-extra"><input hidden id="load" type="file" accept=".json,application/json"><span id="status" class="progress" role="status"></span></div></div>
+  
+  <main id="main">
+    <section class="panel"><h2>DATOS GENERALES DE LA DILIGENCIA:</h2><div class="grid" id="general"></div></section>
+<section class="panel"><h2>UBICACIÓN DEL INMUEBLE:</h2><div class="grid" id="ubicacion"></div></section>
+<section class="panel"><h2>FUNDAMENTOS DE LA DILIGENCIA DE ENTRADA Y REGISTRO</h2><p>(Marque con una X lo que corresponda):</p><div class="grid" id="fundamentos"></div></section>
+<section class="panel"><h2>DATOS DE LA PERSONA QUE PRESENCIA LA DILIGENCIA</h2><p>(marque con una X lo que corresponda):</p><div class="grid" id="presencia"></div><p>El Propietario /Encargado ha presenciado la diligencia y se le ha entregado una copia del acta/certificación de la diligencia, en cumplimiento con lo dispuesto en el Artículo 205 del CPP.</p><div class="grid" id="copia"></div></section>
+<section class="panel"><h2>RESULTADO DE LA DILIGENCIA</h2><p>(marque con una X la situación que corresponda):</p><div id="resultado" class="grid"></div><h3>DETALLE Y LUGAR DE ESPECIES INCAUTADAS:</h3><div id="especies"></div><button type="button" onclick="addSpecies();persist()">Agregar especie</button></section>
+<section class="panel"><h2>CONSTATACION DE DAÑOS Y LESIONES A OCUPANTES:</h2><p>Se deja expresa constancia que en el inmueble registrado (marque con una X la situación que corresponda):</p><div class="grid" id="danos"></div></section>
+<section class="panel"><h2>OBSERVACIONES GENERALES:</h2><div class="grid" id="observaciones"></div><p>Que, además se deja constancia que esta Acta es una fiel relación de los hechos sucedidos, que no tiene reclamo alguno que formular por las diligencias realizadas por parte del personal policial y que declara haber recibido copia de la misma a su entera satisfacción.</p><div class="grid" id="constancia"></div><div id="firma_prop"></div></section>
+<section class="panel"><h2>FUNCIONARIO POLICIAL A CARGO DE LA DILIGENCIA:</h2><div class="grid" id="officer"></div><div id="signatures"></div></section>
+<section class="panel"><h2>OTROS FUNCIONARIOS POLICIALES QUE PARTICIPAN EN LA DILIGENCIA :</h2><div id="otros"></div><button type="button" onclick="addOfficer();persist()">Agregar funcionario</button></section>
+<section class="panel no-print">
+      <h2>Finalizar acta</h2>
+      <div class="acta-toolbar end-actions-grid"><a class="btn secondary toolbar-home" href="index.html">← Inicio</a><div class="toolbar-commands"><button type="button" onclick="saveFile()">Guardar</button><button type="button" class="secondary" onclick="document.getElementById('load').click()">Abrir</button><button type="button" onclick="printActa()">Imprimir</button><button type="button" onclick="shareActa()">Compartir</button><button type="button" class="secondary" onclick="resetAll()">Nuevo</button></div></div>
+    </section>
+  </main>
+  
+  <div id="extra" hidden></div>
+  
+  <script>
+    const $ = id => document.getElementById(id);
+    const el = (tag, cls, txt) => {
+      const e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (txt) e.textContent = txt;
+      return e;
+    };
+    
+    const fields = {};
+    const canvases = {};
+    const hist = {};
+    
+    function field(parent, id, label, type = 'text', options = [], cls = '') {
+      const box = el('div', 'fieldbox ' + cls);
+      const l = el('label', '', label);
+      const e = el(type === 'area' ? 'textarea' : type === 'select' ? 'select' : 'input');
+      e.id = id;
+      l.htmlFor = id;
+      if (type === 'select') {
+        e.add(new Option('Seleccione…', ''));
+        options.forEach(v => e.add(new Option(v, v)));
+      } else if (type !== 'area') {
+        e.type = type;
+        if (type === 'number') {
+          e.min = 0;
+          e.step = 1;
+        }
+      }
+      const pv = el('div', 'printvalue');
+      box.append(l, e, pv);
+      $(parent).append(box);
+      fields[id] = { e, pv };
+      return e;
+    }
+    
+    const GRADOS = ['Carabinero', 'Cabo 2do.', 'Cabo 1ro.', 'Sargento 2do.', 'Sargento 1ro.', 'Suboficial', 'Suboficial Mayor', 'Subteniente', 'Teniente', 'Capitán', 'Mayor'];
+    const grounds = ['Con autorización del encargado o propietario, don(ña)','Con autorización del Juez de Garantía, don(ña)','Por existir llamadas de auxilio de personas que se encontraran en el interior, consistentes en','Por existir signos evidentes que indicaren que en el recinto se está cometiendo un delito, consistentes en:'];
+    const yesno=['Sí','No'];
+    field('general','fecha','Fecha','date');field('general','inicio','Hora de inicio','time');field('general','termino','Hora de término','time');
+    field('ubicacion','ubicacion','Ubicación del inmueble','area',[],'wide');
+    for(let i=0;i<4;i++) field('fundamentos','fundamento_'+i,grounds[i],'select',['Sí','No'],'wide');
+    field('fundamentos','autorizante','Nombre del encargado o propietario','text',[],'two');field('fundamentos','rut_autorizante','Rut');field('fundamentos','juez','Nombre del Juez de Garantía','text',[],'wide');field('fundamentos','auxilio','Descripción de las llamadas de auxilio','area',[],'wide');field('fundamentos','signos','Descripción de los signos evidentes','area',[],'wide');
+    field('presencia','presencia','Persona que presencia','select',['Propietario','Encargado','Lugar sin moradores'],'wide');field('presencia','nombre_presente','Nombre','text',[],'two');field('presencia','documento_presente','C.I./Pasaporte/etc');
+    field('copia','copia','Persona que presenció y recibió copia (solo si ocurrió)','select',['Propietario','Encargado','No consta'],'wide');
+    field('resultado','resultado','Resultado','select',['Sin incautación','Con incautación'],'wide');
+    let speciesCount=0,officerCount=0;
+    function addSpecies(){const i=++speciesCount;const r=el('div','grid repeat-row');r.id='species_'+i;$('especies').append(r);field(r.id,'especie_'+i,'Especie '+i,'text',[],'two');field(r.id,'lugar_'+i,'Lugar');}
+    function addOfficer(){const i=++officerCount;const r=el('div','repeat-row');r.id='other_'+i;const g=el('div','grid');g.id='other_fields_'+i;r.append(g);$('otros').append(r);field(g.id,'otro_grado_'+i,'Grado','select',GRADOS);field(g.id,'otro_nombre_'+i,'Nombre','text',[],'two');signature('firma_otro_'+i,'Firma del funcionario '+i,r.id);}
+    function resizeRepeats(ns,no){while(speciesCount>ns){delete fields['especie_'+speciesCount];delete fields['lugar_'+speciesCount];$('species_'+speciesCount).remove();speciesCount--;}while(officerCount>no){delete fields['otro_grado_'+officerCount];delete fields['otro_nombre_'+officerCount];delete canvases['firma_otro_'+officerCount];delete hist['firma_otro_'+officerCount];$('other_'+officerCount).remove();officerCount--;}while(speciesCount<ns)addSpecies();while(officerCount<no)addOfficer();}
+    field('danos','danos','Daños','select',['No','Sí'],'wide');field('danos','detalle_danos','SI se causaron daños, y son los siguientes:','area',[],'wide');field('danos','lesiones','Lesiones','select',['No','Sí'],'wide');
+    field('observaciones','observaciones','Observaciones generales','area',[],'wide');field('constancia','constancia','Constancia final confirmada por encargado/propietario','select',['Confirmada','No confirmada','No aplica'],'wide');
+    field('officer','grado','Grado','select',GRADOS);field('officer','nombre','Nombre','text',[],'two');
+    function sync() {}
+
+    function signature(id, label, parent = 'signatures') {
+      const box = el('div', 'fieldbox');
+      const l = el('label', '', label);
+      const wrap = el('div', 'drawing');
+      const c = el('canvas');
+      c.id = id;
+      c.width = 900;
+      c.height = 240;
+      c.setAttribute('aria-label', label);
+      wrap.append(c);
+      
+      const tools = el('div', 'tools no-print');
+      const undo = el('button', 'secondary', 'Deshacer');
+      const clear = el('button', 'secondary', 'Limpiar');
+      tools.append(undo, clear);
+      
+      box.append(l, wrap, tools);
+      $(parent).append(box);
+      
+      canvases[id] = c;
+      hist[id] = [];
+      
+      const ctx = c.getContext('2d');
+      let drawing = false;
+      
+      const snap = () => {
+        hist[id].push(ctx.getImageData(0, 0, c.width, c.height));
+        if (hist[id].length > 20) hist[id].shift();
+      };
+      
+      const point = e => {
+        const r = c.getBoundingClientRect();
+        return [(e.clientX - r.left) * c.width / r.width, (e.clientY - r.top) * c.height / r.height];
+      };
+      
+      c.onpointerdown = e => {
+        if (drawing) return;
+        e.preventDefault();
+        snap();
+        c.setPointerCapture(e.pointerId);
+        drawing = true;
+        const [x, y] = point(e);
+        ctx.strokeStyle = '#111';
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + .1, y + .1);
+        ctx.stroke();
+      };
+      
+      c.onpointermove = e => {
+        if (!drawing) return;
+        ctx.lineTo(...point(e));
+        ctx.stroke();
+      };
+      
+      c.onpointerup = c.onpointercancel = () => {
+        if (drawing) {
+          drawing = false;
+          persist();
+        }
+      };
+      
+      undo.onclick = () => {
+        if (hist[id].length) {
+          ctx.putImageData(hist[id].pop(), 0, 0);
+          persist();
+        }
+      };
+      
+      clear.onclick = () => {
+        snap();
+        ctx.clearRect(0, 0, c.width, c.height);
+        persist();
+      };
+    }
+    
+    signature('firma_propietario','Firma de encargado/propietario del lugar.','firma_prop');signature('firma_funcionario','Firma del funcionario policial');resizeRepeats(4,1);
+
+    function defaults() {
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      return {fecha: now.getFullYear() + '-' + pad(now.getMonth()+1) + '-' + pad(now.getDate()), inicio: pad(now.getHours()) + ':' + pad(now.getMinutes())};
+    }
+
+    function setDefaults() {
+      for (const [k, v] of Object.entries(defaults())) {
+        fields[k].e.value = v;
+      }
+    }
+    
+    setDefaults();
+    
+    const KEY = 'acta-entrada-registro-draft-v1';
+    let restoring = false;
+    
+    function data() {
+      return {
+        type: 'entrada-registro-incautacion',
+        version: 1,
+        speciesCount, officerCount,
+        values: Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, v.e.value])),
+        signatures: Object.fromEntries(Object.entries(canvases).map(([k, c]) => [k, c.toDataURL()]))
+      };
+    }
+    
+    function persist() {
+      if (restoring) return;
+      try {
+        localStorage.setItem(KEY, JSON.stringify(data()));
+        $('status').textContent = 'Borrador guardado · ' + new Date().toLocaleTimeString('es-CL');
+      } catch (e) {
+        $('status').textContent = 'No se pudo guardar. Exporte el expediente JSON.';
+      }
+    }
+    
+    async function restore(d) {
+      if (d?.type !== 'entrada-registro-incautacion' || d.version !== 1 || !d.values) {
+        throw Error('Este archivo no corresponde a un acta de entrada, registro e incautación.');
+      }
+      restoring = true;
+      try {
+        resizeRepeats(Math.max(4, Number.isSafeInteger(d.speciesCount) ? d.speciesCount : 4), Math.max(1, Number.isSafeInteger(d.officerCount) ? d.officerCount : 1));
+        for (const [k, v] of Object.entries(fields)) {
+          let value = Object.prototype.hasOwnProperty.call(d.values, k) ? String(d.values[k] ?? '') : '';
+          if (v.e.tagName === 'SELECT' && value && !Array.from(v.e.options).some(o => o.value === value)) {
+            v.e.add(new Option(value, value));
+          }
+          v.e.value = value;
+        }
+        sync();
+        for (const [k, c] of Object.entries(canvases)) {
+          const ctx = c.getContext('2d');
+          ctx.clearRect(0, 0, c.width, c.height);
+          hist[k] = [];
+          const src = d.signatures?.[k];
+          if (typeof src === 'string' && src.startsWith('data:image/png;base64,')) {
+            const im = new Image();
+            im.src = src;
+            await im.decode();
+            ctx.drawImage(im, 0, 0, c.width, c.height);
+          }
+        }
+      } finally {
+        restoring = false;
+      }
+      persist();
+    }
+    
+    function saveFile() {
+      const a = el('a');
+      const u = URL.createObjectURL(new Blob([JSON.stringify(data())], { type: 'application/json' }));
+      a.href = u;
+      a.download = 'acta_entrada_registro_incautacion_' + new Date().toISOString().slice(0, 10) + '.json';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(u), 1000);
+    }
+    
+    $('load').onchange = async e => {
+      try {
+        if (e.target.files[0]) await restore(JSON.parse(await e.target.files[0].text()));
+      } catch (err) {
+        alert(err.message);
+      }
+      e.target.value = '';
+    };
+    
+    async function resetAll() {
+      if (confirm('¿Borrar el borrador actual del acta?')) {
+        await restore({
+          type: 'entrada-registro-incautacion',
+          version: 1,
+          values: defaults()
+        });
+      }
+    }
+    
+    document.addEventListener('input', e => {
+      if (e.target.closest('main')) {
+        sync();
+        persist();
+      }
+    });
+    
+    document.addEventListener('change', e => {
+      if (e.target.closest('main')) {
+        sync();
+        persist();
+      }
+    });
+    
+    window.addEventListener('pagehide', persist);
+    
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (raw) {
+        restore(JSON.parse(raw)).then(() => $('status').textContent = 'Borrador recuperado').catch(() => {
+          $('status').textContent = 'No se pudo recuperar el borrador.';
+        });
+      } else {
+        $('status').textContent = 'Guardado automático activo';
+      }
+    } catch (e) {
+      $('status').textContent = 'Almacenamiento local no disponible';
+    }
+    
+    function preparePrint(){
+      let host=$('acta-print');if(!host){host=el('div');host.id='acta-print';document.body.append(host)}host.replaceChildren();const sheet=el('article','acta-sheet');host.append(sheet);
+      const val=id=>{const e=fields[id].e;return e.type==='date'&&e.value?e.value.split('-').reverse().join('/'):e.value};
+      const inst=el('div','ap-inst');['CARABINEROS DE CHILE','PREF. ACONCAGUA N° 7','2DA COM. SAN FELIPE'].forEach(t=>inst.append(el('div','',t)));sheet.append(inst,el('div','ap-title','ACTA Y CERTIFICACIÓN DE ENTRADA Y REGISTRO EN LUGAR CERRADO E INCAUTACIÓN (ART. 205, 206, 211, 212 y 217 del CPP). (3)'));
+      const section=(t,h)=>{const b=el('div','ap-section fc-section er-section');b.append(el('h3','fc-title',t));if(h)b.append(el('div','fc-hint',h));sheet.append(b);return b};
+      const line=(b,label,id,min=5)=>{const r=el('div','fc-detail');if(label)r.append(el('div','fc-question',label));const v=el('div','fc-writing',val(id));v.style.minHeight=min+'mm';r.append(v);b.append(r)};
+      const inline=(b,entries)=>{const r=el('div','ap-row fc-inline');for(const [label,id] of entries){const item=el('div','fc-item');item.style.flex='1 1 0';item.append(el('span','fc-label',label),el('span','fc-blank',val(id)));r.append(item)}b.append(r)};
+      const mark=(label,checked)=>{const item=el('span','fc-mark');item.append(el('span','ap-inline-check',checked?'X':''),document.createTextNode(label));return item};
+      const marks=(b,id,opts)=>{const r=el('div','ap-row fc-marks');for(const [label,v] of opts)r.append(mark(label,val(id)===v));b.append(r)};
+      const sign=(b,g,n,id)=>{const r=el('div','ap-signatures fc-signatures er-signature');for(const [label,value,isImage] of [['Grado',g,false],['Nombre',n,false],['Firma',id,true]]){const cell=el('div','ap-sign fc-sign');cell.append(el('div','fc-sign-heading',label));const v=el('div','fc-sign-value');if(isImage){const im=el('img');im.src=canvases[value].toDataURL();im.alt='';v.append(im)}else v.textContent=val(value);cell.append(v);r.append(cell)}b.append(r)};
+      const general=section('DATOS GENERALES DE LA DILIGENCIA:');inline(general,[['Fecha:','fecha'],['Hora de inicio:','inicio'],['Hora de término:','termino']]);
+      line(section('UBICACIÓN DEL INMUEBLE:'),'','ubicacion',10);
+      const f=section('FUNDAMENTOS DE LA DILIGENCIA DE ENTRADA Y REGISTRO','(Marque con una X lo que corresponda) :');for(let i=0;i<4;i++){const q=el('div','fc-question');q.append(mark(grounds[i],val('fundamento_'+i)==='Sí'));q.firstChild.style.whiteSpace='normal';f.append(q);if(i===0){inline(f,[['Nombre:','autorizante'],['Rut:','rut_autorizante']])}else line(f,'',['','juez','auxilio','signos'][i],5)}
+      const p=section('DATOS DE LA PERSONA QUE PRESENCIA LA DILIGENCIA','(marque con una X lo que corresponda) :');marks(p,'presencia',[['Propietario.','Propietario'],['Encargado.','Encargado'],['Lugar sin moradores.','Lugar sin moradores']]);inline(p,[['Nombre:','nombre_presente']]);inline(p,[['C.I./Pasaporte/etc:','documento_presente']]);const c=el('div','fc-question');c.append(document.createTextNode('El '),mark('Propietario',val('copia')==='Propietario'),document.createTextNode(' /'),mark('Encargado',val('copia')==='Encargado'),document.createTextNode(' ha presenciado la diligencia y se le ha entregado una copia del acta/certificación de la diligencia, en cumplimiento con lo dispuesto en el Artículo 205 del CPP.'));p.append(c);if(!['Propietario','Encargado'].includes(val('copia')))p.append(el('div','er-confirm','Entrega de copia: '+(val('copia')||'Sin confirmar')));
+      const res=section('RESULTADO DE LA DILIGENCIA','(marque con una X la situación que corresponda):');marks(res,'resultado',[['Sin incautación.','Sin incautación'],['Con incautación.','Con incautación']]);
+      const es=section('DETALLE Y LUGAR DE ESPECIES INCAUTADAS:');const table=el('div');es.append(table);const row=(a,b)=>{const r=el('div','er-row');r.append(el('div','er-cell',a),el('div','er-cell',b));table.append(r)};row('ESPECIE','LUGAR');for(let i=1;i<=speciesCount;i++)row(val('especie_'+i),val('lugar_'+i));
+      const da=section('CONSTATACION DE DAÑOS Y LESIONES A OCUPANTES:','Se deja expresa constancia que en el inmueble registrado (marque con una X la situación que corresponda):');marks(da,'danos',[['NO se causó ningún tipo de daños.','No']]);marks(da,'danos',[['SI se causaron daños, y son los siguientes:','Sí']]);line(da,'','detalle_danos',15);marks(da,'lesiones',[['NO registra lesiones.','No'],['SI registrar lesionados','Sí']]);
+      const ob=section('OBSERVACIONES GENERALES:');line(ob,'','observaciones',15);ob.append(el('div','ap-legal','Que, además se deja constancia que esta Acta es una fiel relación de los hechos sucedidos, que no tiene reclamo alguno que formular por las diligencias realizadas por parte del personal policial y que declara haber recibido copia de la misma a su entera satisfacción.'));ob.append(el('div','er-confirm','Constancia final: '+(val('constancia')||'Sin confirmar')));const sig=el('div','ap-sign er-signature');const im=el('img');im.src=canvases.firma_propietario.toDataURL();im.alt='';sig.append(im,el('div','ap-sign-label','Firma de encargado/propietario del lugar.'));ob.append(sig);
+      sign(section('FUNCIONARIO POLICIAL A CARGO DE LA DILIGENCIA:'),'grado','nombre','firma_funcionario');const ot=section('OTROS FUNCIONARIOS POLICIALES QUE PARTICIPAN EN LA DILIGENCIA :');for(let i=1;i<=officerCount;i++)sign(ot,'otro_grado_'+i,'otro_nombre_'+i,'firma_otro_'+i);return sheet;
+    }
+    function printActa() {
+      preparePrint();
+      window.print();
+    }
+    
+    window.addEventListener('beforeprint', preparePrint);
+    
+    async function createPrintPDF() {
+      preparePrint();
+      
+      const frame = document.createElement('iframe');
+      frame.setAttribute('aria-hidden', 'true');
+      frame.style.cssText = 'position:fixed;left:-12000px;top:0;width:703px;height:1032px;border:0;pointer-events:none';
+      document.body.append(frame);
+      
+      try {
+        const d = frame.contentDocument;
+        d.open();
+        d.write('<!doctype html><html lang="es"><head><meta charset="utf-8"></head><body></body></html>');
+        d.close();
+        
+        const css = [];
+        for (const sheet of document.styleSheets) {
+          for (const rule of sheet.cssRules) {
+            if (rule.type === 4) {
+              if (rule.conditionText === 'print') {
+                for (const r of rule.cssRules) css.push(r.cssText);
+              }
+            } else {
+              css.push(rule.cssText);
+            }
+          }
+        }
+        
+        const style = d.createElement('style');
+        style.textContent = css.join('\n') + '\nhtml,body{width:703px;margin:0;padding:0;overflow:visible} .vehicle-actions{display:none!important} .drawing-active{outline:none!important}';
+        d.head.append(style);
+        
+        const copy = $('acta-print').firstElementChild.cloneNode(true);
+        d.body.append(copy);
+        
+        await Promise.all([...d.images].map(i => i.decode().catch(() => {})));
+        await d.fonts.ready;
+        
+        const win = frame.contentWindow;
+        const W = 703;
+        const H = 1032;
+        const SCALE = 2;
+        const nodes = [];
+        const blocks = [];
+        const lines = [];
+        
+        const rect = e => e.getBoundingClientRect();
+        const visible = e => {
+          const s = win.getComputedStyle(e);
+          return s.display !== 'none' && s.visibility !== 'hidden';
+        };
+        
+        function walk(e) {
+          if (!visible(e) || e.tagName === 'DETAILS') return;
+          const r = rect(e);
+          const s = win.getComputedStyle(e);
+          
+          if (r.width && r.height) {
+            nodes.push({ kind: 'box', r, s, e });
+            if (e.matches('.ap-row,.ap-legal,.ap-signatures,.ap-sign,.fc-question,.fc-detail,.er-row,.er-signature,img')) {
+              blocks.push([r.top, r.bottom]);
+            }
+          }
+          
+          if (e.tagName === 'CANVAS' || e.tagName === 'IMG' || e.tagName.toLowerCase() === 'svg') {
+            nodes.push({ kind: 'image', r, s, e });
+            return;
+          }
+          
+          if (e.tagName === 'INPUT') {
+            if (e.type === 'checkbox' || e.type === 'radio') {
+              nodes.push({ kind: 'check', r, s, e });
+            }
+            return;
+          }
+          
+          for (const n of e.childNodes) {
+            if (n.nodeType === 1) {
+              walk(n);
+            } else if (n.nodeType === 3 && n.textContent.trim()) {
+              const range = d.createRange();
+              const str = n.textContent;
+              let group = null;
+              for (let i = 0; i < str.length; i++) {
+                range.setStart(n, i);
+                range.setEnd(n, i + 1);
+                const q = range.getBoundingClientRect();
+                if (!q.width || !q.height) continue;
+                if (group && Math.abs(q.top - group.y) < .5 && Math.abs(q.left - group.end) < 2) {
+                  group.text += str[i];
+                  group.end = q.right;
+                } else {
+                  if (group) {
+                    nodes.push(group);
+                    lines.push([group.y, group.y + group.h]);
+                  }
+                  group = { kind: 'text', text: str[i], x: q.left, y: q.top, h: q.height, end: q.right, s };
+                }
+              }
+              if (group) {
+                nodes.push(group);
+                lines.push([group.y, group.y + group.h]);
+              }
+            }
+          }
+        }
+        
+        walk(d.body);
+        
+        for (const n of nodes.filter(n => n.kind === 'image' && n.e.tagName.toLowerCase() === 'svg')) {
+          const clone = n.e.cloneNode(true);
+          const original = [n.e, ...n.e.querySelectorAll('*')];
+          const copies = [clone, ...clone.querySelectorAll('*')];
+          original.forEach((v, i) => {
+            const s = win.getComputedStyle(v);
+            for (const p of ['fill', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin', 'stroke-dasharray', 'font-family', 'font-size', 'font-weight', 'opacity']) {
+              copies[i].style.setProperty(p, s.getPropertyValue(p));
+            }
+          });
+          clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+          clone.setAttribute('width', Math.max(1, n.r.width * 2));
+          clone.setAttribute('height', Math.max(1, n.r.height * 2));
+          const im = new Image();
+          im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(clone));
+          await im.decode();
+          n.image = im;
+        }
+        
+        const bottom = Math.ceil(Math.max(0, ...blocks.map(b => b[1]), ...lines.map(b => b[1])));
+        const pages = [];
+        let start = 0;
+        
+        const cuts = Array.from(new Set([...blocks.flat(), ...lines.flat()].map(v => Math.round(v * 100) / 100))).sort((a, b) => a - b);
+        
+        while (start < bottom) {
+          let end = Math.min(start + H, bottom);
+          if (end < bottom) {
+            const safe = cuts.filter(c => c > start + H * .45 && c <= end && !lines.some(([a, b]) => a < c - .05 && b > c + .05) && !blocks.some(([a, b]) => a < c - .05 && b > c + .05 && b - a <= H && a >= start - .05));
+            if (safe.length) end = safe[safe.length - 1];
+            else {
+              const safeLine = cuts.filter(c => c > start + H * .65 && c <= end && !lines.some(([a, b]) => a < c - .05 && b > c + .05));
+              if (safeLine.length) end = safeLine[safeLine.length - 1];
+            }
+          }
+          
+          const c = document.createElement('canvas');
+          c.width = Math.round(W * SCALE);
+          c.height = Math.round(H * SCALE);
+          const ctx = c.getContext('2d');
+          ctx.scale(SCALE, SCALE);
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(0, 0, W, H);
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(0, 0, W, end - start);
+          ctx.clip();
+          ctx.translate(0, -start);
+          
+          for (const n of nodes) {
+            const r = n.r;
+            if (n.kind === 'text') {
+              if (n.y + n.h <= start || n.y >= end) continue;
+              const s = n.s;
+              ctx.font = `${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
+              ctx.fillStyle = s.color;
+              ctx.textBaseline = 'alphabetic';
+              const m = ctx.measureText(n.text);
+              const ascent = m.fontBoundingBoxAscent ?? m.actualBoundingBoxAscent ?? parseFloat(s.fontSize) * .8;
+              const descent = m.fontBoundingBoxDescent ?? m.actualBoundingBoxDescent ?? parseFloat(s.fontSize) * .2;
+              const base = n.y + (n.h - (ascent + descent)) / 2 + ascent;
+              ctx.fillText(n.text, n.x, base);
+              if (s.textDecorationLine.includes('underline') || s.textDecorationLine === 'none' && false) {
+                ctx.strokeStyle = s.color;
+                ctx.lineWidth = .6;
+                ctx.beginPath();
+                ctx.moveTo(n.x, base + 1.7);
+                ctx.lineTo(n.end, base + 1.7);
+                ctx.stroke();
+              }
+              continue;
+            }
+            
+            if (!r.width || !r.height || r.bottom <= start || r.top >= end) continue;
+            
+            if (n.kind === 'box') {
+              const s = n.s;
+              if (s.backgroundColor !== 'rgba(0, 0, 0, 0)' && s.backgroundColor !== 'transparent') {
+                ctx.fillStyle = s.backgroundColor;
+                ctx.fillRect(r.left, r.top, r.width, r.height);
+              }
+              for (const [side, x1, y1, x2, y2] of [['Top', r.left, r.top, r.right, r.top], ['Right', r.right, r.top, r.right, r.bottom], ['Bottom', r.left, r.bottom, r.right, r.bottom], ['Left', r.left, r.top, r.left, r.bottom]]) {
+                const w = parseFloat(s['border' + side + 'Width']);
+                if (w > 0 && s['border' + side + 'Style'] !== 'none') {
+                  ctx.strokeStyle = s['border' + side + 'Color'];
+                  ctx.lineWidth = w;
+                  ctx.setLineDash(s['border' + side + 'Style'] === 'dotted' ? [1, 2] : s['border' + side + 'Style'] === 'dashed' ? [4, 3] : []);
+                  ctx.beginPath();
+                  ctx.moveTo(x1, y1);
+                  ctx.lineTo(x2, y2);
+                  ctx.stroke();
+                  ctx.setLineDash([]);
+                }
+              }
+            } else if (n.kind === 'check') {
+              ctx.strokeStyle = '#333';
+              ctx.lineWidth = 1;
+              const z = Math.min(r.width, r.height, 13);
+              const x = r.left + (r.width - z) / 2;
+              const y = r.top + (r.height - z) / 2;
+              ctx.strokeRect(x, y, z, z);
+              if (n.e.checked) {
+                ctx.beginPath();
+                ctx.moveTo(x + 2, y + z * .5);
+                ctx.lineTo(x + z * .42, y + z - 2);
+                ctx.lineTo(x + z - 2, y + 2);
+                ctx.stroke();
+              }
+            } else if (n.kind === 'image') {
+              const im = n.image || n.e;
+              if (im.tagName === 'IMG' && !im.naturalWidth) continue;
+              let x = r.left, y = r.top, w = r.width, h = r.height;
+              if (n.s.objectFit === 'contain' && im.naturalWidth) {
+                const f = Math.min(w / im.naturalWidth, h / im.naturalHeight);
+                const nw = im.naturalWidth * f;
+                const nh = im.naturalHeight * f;
+                x += (w - nw) / 2;
+                y += (h - nh) / 2;
+                w = nw;
+                h = nh;
+              }
+              ctx.drawImage(im, x, y, w, h);
+            }
+          }
+          
+          ctx.restore();
+          const blob = await new Promise(resolve => c.toBlob(resolve, 'image/jpeg', .94));
+          if (!blob) throw Error('No se pudo crear una página del PDF');
+          pages.push({ bytes: new Uint8Array(await blob.arrayBuffer()), w: c.width, h: c.height });
+          start = end;
+        }
+        
+        return assemblePrintPDF(pages);
+      } finally {
+        frame.remove();
+      }
+    }
+    
+    function assemblePrintPDF(pages) {
+      const enc = new TextEncoder();
+      const chunks = [];
+      const offsets = [0];
+      let length = 0;
+      
+      const add = x => {
+        const b = typeof x === 'string' ? enc.encode(x) : x;
+        chunks.push(b);
+        length += b.length;
+      };
+      
+      const obj = (i, body) => {
+        offsets[i] = length;
+        add(`${i} 0 obj\n`);
+        add(body);
+        add('\nendobj\n');
+      };
+      
+      add('%PDF-1.4\n');
+      obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+      obj(2, `<< /Type /Pages /Count ${pages.length} /Kids [${pages.map((_, i) => `${3 + i * 3} 0 R`).join(' ')}] >>`);
+      
+      pages.forEach((p, i) => {
+        const id = 3 + i * 3;
+        obj(id, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.276 841.89] /Resources << /XObject << /Im0 ${id + 1} 0 R >> >> /Contents ${id + 2} 0 R >>`);
+        offsets[id + 1] = length;
+        add(`${id + 1} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.bytes.length} >>\nstream\n`);
+        add(p.bytes);
+        add('\nendstream\nendobj\n');
+        
+        const stream = 'q\n527.244 0 0 773.858 34.016 34.016 cm\n/Im0 Do\nQ\n';
+        obj(id + 2, `<< /Length ${enc.encode(stream).length} >>\nstream\n${stream}endstream`);
+      });
+      
+      const xref = length;
+      add(`xref\n0 ${offsets.length}\n0000000000 65535 f \n`);
+      for (let i = 1; i < offsets.length; i++) {
+        add(`${String(offsets[i]).padStart(10, '0')} 00000 n \n`);
+      }
+      add(`trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+      
+      return new Blob(chunks, { type: 'application/pdf' });
+    }
+    
+    async function shareActa() {
+      const modal = el('div', 'multiwrap no-print');
+      const panel = el('section');
+      panel.style.cssText = 'max-width:500px;width:calc(100% - 24px)';
+      
+      const status = el('p', 'hint', 'Generando PDF con el diseño de impresión…');
+      const share = el('button', '', 'Compartir PDF');
+      const download = el('button', 'secondary', 'Descargar PDF');
+      const preview = el('button', 'secondary', 'Ver PDF');
+      const close = el('button', 'secondary', 'Cerrar');
+      
+      const buttons = el('div', 'tools');
+      buttons.append(share, download, preview, close);
+      panel.append(el('h2', '', 'Compartir acta en PDF'), status, buttons);
+      modal.append(panel);
+      document.body.append(modal);
+      
+      share.disabled = download.disabled = preview.disabled = true;
+      
+      let url = null;
+      let file = null;
+      let closed = false;
+      
+      close.onclick = () => {
+        closed = true;
+        modal.remove();
+        if (url) setTimeout(() => URL.revokeObjectURL(url), 60000);
+      };
+      
+      try {
+        const blob = await createPrintPDF();
+        if (closed) return;
+        file = new File([blob], 'acta_entrada_registro_incautacion_' + new Date().toISOString().slice(0, 10) + '.pdf', { type: 'application/pdf' });
+        url = URL.createObjectURL(file);
+        download.disabled = preview.disabled = false;
+        
+        download.onclick = () => {
+          const a = el('a');
+          a.href = url;
+          a.download = file.name;
+          a.click();
+        };
+        
+        preview.onclick = () => window.open(url, '_blank');
+        
+        let native = false;
+        try {
+          native = !!navigator.share && !!navigator.canShare?.({ files: [file] });
+        } catch {}
+        
+        share.disabled = !native;
+        status.textContent = native ? 'PDF listo. Seleccione Compartir PDF y elija la aplicación.' : 'PDF listo. Este navegador no admite compartir archivos directamente. Descárguelo y adjúntelo en WhatsApp, correo u otra aplicación.';
+        
+        share.onclick = async () => {
+          try {
+            await navigator.share({ files: [file], title: 'Acta de entrada, registro e incautación' });
+          } catch (e) {
+            if (e.name !== 'AbortError') status.textContent = 'No se pudo compartir. Puede descargar el PDF y adjuntarlo.';
+          }
+        };
+      } catch (e) {
+        console.error(e);
+        status.textContent = 'No se pudo generar el PDF: ' + e.message;
+        const fallback = el('button', 'secondary', 'Imprimir / Guardar PDF');
+        fallback.onclick = () => printActa();
+        buttons.prepend(fallback);
+      }
+    }
+  </script>
+</body>
+</html>
