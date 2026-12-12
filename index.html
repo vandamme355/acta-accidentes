@@ -1,12 +1,118 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#103f35"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><title>Actas digitales</title><style>*{box-sizing:border-box}body{margin:0;background:#f1f5f3;color:#172b25;font:16px system-ui,sans-serif}header{background:#103f35;color:white;padding:28px max(20px,calc((100% - 900px)/2))}header div{width:max-content;max-width:100%;text-align:center;font-size:13px;font-weight:700;line-height:1.5}h1{margin:20px 0 4px;font-size:28px}main{max-width:940px;margin:auto;padding:24px 20px}h2{font-size:21px;color:#155748}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}article{background:white;border:1px solid #d5dfda;border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:12px}article h3{font-size:20px;margin:0;color:#155748}article p{color:#52665e;flex:1;margin:0;line-height:1.5}a,button{display:block;text-decoration:none;text-align:center;border:0;border-radius:8px;background:#155748;color:white;padding:13px;font:inherit;font-weight:600;cursor:pointer}svg{width:42px;height:42px;stroke:#155748;fill:none;stroke-width:1.6}footer{margin-top:24px;color:#52665e;font-size:13px;line-height:1.6}#install{margin-top:12px}[hidden]{display:none!important}</style></head><body><header><div>CARABINEROS DE CHILE<br>PREFECTURA ACONCAGUA NRO. 7<br>2DA COM SAN FELIPE</div><h1>Actas digitales</h1></header><main><h2>Elige tu acta</h2><section><article><svg viewBox="0 0 32 32"><rect x="5" y="3" width="22" height="26" rx="3"/><path d="M10 9h12M10 14h12M10 19h8M10 24h12"/></svg><h3>Toma de datos de accidentes de tránsito</h3><p>Registro de accidentes de tránsito y ferroviarios, participantes, vehículos, daños y croquis.</p><a href="accidentes.html">Seleccionar acta</a></article><article><svg viewBox="0 0 32 32"><rect x="5" y="3" width="22" height="26" rx="3"/><path d="M10 9h12M10 14h12M10 19h7M17 25l7-8 3 3-8 7z"/></svg><h3>Acta declaración víctima</h3><p>Declaración voluntaria de la víctima, datos de la denuncia, relación de hechos y firmas.</p><a href="victima.html">Seleccionar acta</a></article><article><svg viewBox="0 0 32 32"><rect x="5" y="3" width="22" height="26" rx="3"/><path d="M10 9h12M10 14h12M10 19h12M10 24h12"/></svg><h3>Minuta entrega de detenido</h3><p>Datos de detención, detenidos, funcionarios, fiscal y observaciones.</p><a href="minuta.html">Seleccionar acta</a></article><article><svg viewBox="0 0 32 32"><rect x="5" y="3" width="22" height="26" rx="3"/><path d="M16 9v14M9 16h14"/></svg><h3>Acta de estado de salud</h3><p>Antecedentes del detenido, declaración de salud y firmas de entrega y recepción.</p><a href="salud.html">Seleccionar acta</a></article><article><svg viewBox="0 0 32 32"><rect x="5" y="3" width="22" height="26" rx="3"/><path d="M10 9h12M10 14h12M10 19h12M10 24h12"/></svg><h3>Acta de reconocimiento, avalúo y devolución de especies</h3><p>Declaración jurada de preexistencia y dominio, reconocimiento, avalúo y devolución.</p><a href="especies.html">Seleccionar acta</a></article></section><footer><div id="status" role="status">Preparando aplicación…</div><div>Los borradores se almacenan por separado en este dispositivo. V40.</div><button id="install" hidden>Instalar aplicación</button></footer></main><script>
-let installEvent=null;const btn=document.getElementById('install'),statusEl=document.getElementById('status');
-const installed=()=>window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();if(!installed()){installEvent=e;btn.hidden=false}});
-window.addEventListener('appinstalled',()=>{installEvent=null;btn.hidden=true;statusEl.textContent='Aplicación instalada.'});
-btn.onclick=async()=>{if(!installEvent)return;const prompt=installEvent;installEvent=null;btn.hidden=true;try{await prompt.prompt();const choice=await prompt.userChoice;if(choice.outcome==='accepted')statusEl.textContent='Instalación solicitada.';else statusEl.textContent='Instalación cancelada. Puede seguir usando la web.'}catch{statusEl.textContent='No se pudo iniciar la instalación. Puede usar el menú de Chrome.'}};
-if('serviceWorker' in navigator&&isSecureContext&&location.protocol!=='file:'){
- statusEl.textContent='Preparando modo sin conexión… Puede seleccionar un acta.';
- navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{reg.update().catch(()=>{});return navigator.serviceWorker.ready}).then(()=>{statusEl.textContent='Aplicación preparada para uso sin conexión.'}).catch(()=>{statusEl.textContent='Modo web disponible. No se pudo preparar el modo sin conexión.'});
- setTimeout(()=>{if(statusEl.textContent.startsWith('Preparando'))statusEl.textContent='Modo web disponible. Preparación offline pendiente.'},8000);
-}else statusEl.textContent='Modo web disponible. La instalación requiere HTTPS.';
-</script></body></html>
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#103f35">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <title>Actas digitales</title>
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; background: #f1f5f3; color: #172b25; font: 16px system-ui, sans-serif }
+    header { background: #103f35; color: white; padding: 28px max(20px, calc((100% - 900px)/2)) }
+    header div { width: max-content; max-width: 100%; text-align: center; font-size: 13px; font-weight: 700; line-height: 1.5 }
+    h1 { margin: 20px 0 4px; font-size: 28px }
+    main { max-width: 940px; margin: auto; padding: 24px 20px }
+    h2 { font-size: 21px; color: #155748 }
+    section { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px }
+    article { background: white; border: 1px solid #d5dfda; border-radius: 14px; padding: 22px; display: flex; flex-direction: column; gap: 12px }
+    article h3 { font-size: 20px; margin: 0; color: #155748 }
+    article p { color: #52665e; flex: 1; margin: 0; line-height: 1.5 }
+    a, button { display: block; text-decoration: none; text-align: center; border: 0; border-radius: 8px; background: #155748; color: white; padding: 13px; font: inherit; font-weight: 600; cursor: pointer }
+    svg { width: 42px; height: 42px; stroke: #155748; fill: none; stroke-width: 1.6 }
+    footer { margin-top: 24px; color: #52665e; font-size: 13px; line-height: 1.6 }
+    #install { margin-top: 12px }
+    [hidden] { display: none !important }
+  </style>
+</head>
+<body>
+  <header>
+    <div>CARABINEROS DE CHILE<br>PREFECTURA ACONCAGUA NRO. 7<br>2DA COM SAN FELIPE</div>
+    <h1>Actas digitales</h1>
+  </header>
+  <main>
+    <h2>Elige tu acta</h2>
+    <section>
+      <article>
+        <svg viewBox="0 0 32 32"><rect x="5" y="3" width="22" height="26" rx="3"/><path d="M10 9h12M10 14h12M10 19h8M10 24h12"/></svg>
+        <h3>Toma de datos de accidentes de tránsito</h3>
+        <p>Registro de accidentes de tránsito y ferroviarios, participantes, vehículos, daños y croquis.</p>
+        <a href="accidentes.html">Seleccionar acta</a>
+      </article>
+      <article>
+        <svg viewBox="0 0 32 32"><rect x="5" y="3" width="22" height="26" rx="3"/><path d="M10 9h12M10 14h12M10 19h7M17 25l7-8 3 3-8 7z"/></svg>
+        <h3>Acta declaración víctima</h3>
+        <p>Declaración voluntaria de la víctima, datos de la denuncia, relación de hechos y firmas.</p>
+        <a href="victima.html">Seleccionar acta</a>
+      </article>
+      <article>
+        <svg viewBox="0 0 32 32"><rect x="5" y="3" width="22" height="26" rx="3"/><path d="M10 9h12M10 14h12M10 19h12M10 24h12"/></svg>
+        <h3>Minuta entrega de detenido</h3>
+        <p>Datos de detención, detenidos, funcionarios, fiscal y observaciones.</p>
+        <a href="minuta.html">Seleccionar acta</a>
+      </article>
+      <article>
+        <svg viewBox="0 0 32 32"><rect x="5" y="3" width="22" height="26" rx="3"/><path d="M16 9v14M9 16h14"/></svg>
+        <h3>Acta de estado de salud</h3>
+        <p>Antecedentes del detenido, declaración de salud y firmas de entrega y recepción.</p>
+        <a href="salud.html">Seleccionar acta</a>
+      </article>
+      <article>
+        <svg viewBox="0 0 32 32"><rect x="5" y="3" width="22" height="26" rx="3"/><path d="M10 9h12M10 14h12M10 19h12M10 24h12"/></svg>
+        <h3>Acta de reconocimiento, avalúo y devolución de especies</h3>
+        <p>Declaración jurada de preexistencia y dominio, reconocimiento, avalúo y devolución.</p>
+        <a href="especies.html">Seleccionar acta</a>
+      </article>
+    </section>
+    <footer>
+      <div id="status" role="status">Preparando aplicación…</div>
+      <div>Los borradores se almacenan por separado en este dispositivo. 47.</div>
+      <button id="install" hidden>Instalar aplicación</button>
+    </footer>
+  </main>
+  <script>
+    let installEvent = null;
+    const btn = document.getElementById('install'), statusEl = document.getElementById('status');
+    const installed = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      if (!installed()) { installEvent = e; btn.hidden = false }
+    });
+    window.addEventListener('appinstalled', () => {
+      installEvent = null;
+      btn.hidden = true;
+      statusEl.textContent = 'Aplicación instalada.'
+    });
+    btn.onclick = async () => {
+      if (!installEvent) return;
+      const prompt = installEvent;
+      installEvent = null;
+      btn.hidden = true;
+      try {
+        await prompt.prompt();
+        const choice = await prompt.userChoice;
+        if (choice.outcome === 'accepted') statusEl.textContent = 'Instalación solicitada.';
+        else statusEl.textContent = 'Instalación cancelada. Puede seguir usando la web.'
+      } catch {
+        statusEl.textContent = 'No se pudo iniciar la instalación. Puede usar el menú de Chrome.'
+      }
+    };
+    if ('serviceWorker' in navigator && isSecureContext && location.protocol !== 'file:') {
+      statusEl.textContent = 'Preparando modo sin conexión… Puede seleccionar un acta.';
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(reg => {
+        reg.update().catch(() => {});
+        return navigator.serviceWorker.ready
+      }).then(() => {
+        statusEl.textContent = 'Aplicación preparada para uso sin conexión.'
+      }).catch(() => {
+        statusEl.textContent = 'Modo web disponible. No se pudo preparar el modo sin conexión.'
+      });
+      setTimeout(() => {
+        if (statusEl.textContent.startsWith('Preparando')) statusEl.textContent = 'Modo web disponible. Preparación offline pendiente.'
+      }, 8000);
+    } else statusEl.textContent = 'Modo web disponible. La instalación requiere HTTPS.';
+  </script>
+</body>
+</html>
