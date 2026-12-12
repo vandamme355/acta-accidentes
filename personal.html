@@ -131,15 +131,22 @@
       .witness-signature { max-width: 100%; }
     }
   
-/* V55: barras de herramientas comunes */
-.acta-toolbar { display: flex; align-items: flex-start; justify-content: flex-start; gap: 10px; flex-wrap: wrap; }
-.acta-toolbar .toolbar-home { flex: 0 0 auto; align-self: flex-start; margin: 0; white-space: nowrap; }
-.acta-toolbar .toolbar-commands { display: flex; flex: 1 1 250px; flex-wrap: wrap; gap: 8px; justify-content: center; min-width: 0; }
-.acta-toolbar .toolbar-commands button { flex: 0 1 auto; margin: 0; white-space: nowrap; }
-.acta-toolbar .toolbar-extra { flex: 1 0 100%; min-width: 0; }
-.acta-toolbar .toolbar-extra:empty { display: none; }
-.acta-toolbar .toolbar-extra #jump { max-width: 100%; }
-@media (max-width: 650px) { .acta-toolbar .toolbar-commands { justify-content: flex-start; flex-basis: 180px; gap: 6px; } .acta-toolbar .toolbar-commands button, .acta-toolbar .toolbar-home { padding: 9px 11px; } }
+/* V56: barras adaptables, misma distribución arriba y abajo */
+@media screen {
+  .acta-toolbar { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; align-items: stretch; width: 100%; min-width: 0; }
+  .acta-toolbar .toolbar-commands { display: contents; }
+  .acta-toolbar .toolbar-home, .acta-toolbar .toolbar-commands button { display: flex; align-items: center; justify-content: center; width: 100%; min-width: 0; min-height: 44px; margin: 0; padding: 8px 3px; font-size: 14px; line-height: 1.2; text-align: center; white-space: nowrap; box-sizing: border-box; align-self: stretch; }
+  .acta-toolbar .toolbar-extra { grid-column: 1 / -1; min-width: 0; }
+  .acta-toolbar .toolbar-extra:empty { display: none; }
+  .acta-toolbar .toolbar-extra #jump { max-width: 100%; }
+}
+@media screen and (max-width: 650px) {
+  .acta-toolbar { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .acta-toolbar.actions { padding: 8px; }
+}
+@media screen and (max-width: 300px) {
+  .acta-toolbar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media print { .acta-toolbar { display: none !important; } }
 </style>
 </head>
