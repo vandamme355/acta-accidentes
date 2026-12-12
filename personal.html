@@ -130,7 +130,18 @@
       .witness-fields { grid-template-columns: 1fr; }
       .witness-signature { max-width: 100%; }
     }
-  </style>
+  
+/* V55: barras de herramientas comunes */
+.acta-toolbar { display: flex; align-items: flex-start; justify-content: flex-start; gap: 10px; flex-wrap: wrap; }
+.acta-toolbar .toolbar-home { flex: 0 0 auto; align-self: flex-start; margin: 0; white-space: nowrap; }
+.acta-toolbar .toolbar-commands { display: flex; flex: 1 1 250px; flex-wrap: wrap; gap: 8px; justify-content: center; min-width: 0; }
+.acta-toolbar .toolbar-commands button { flex: 0 1 auto; margin: 0; white-space: nowrap; }
+.acta-toolbar .toolbar-extra { flex: 1 0 100%; min-width: 0; }
+.acta-toolbar .toolbar-extra:empty { display: none; }
+.acta-toolbar .toolbar-extra #jump { max-width: 100%; }
+@media (max-width: 650px) { .acta-toolbar .toolbar-commands { justify-content: flex-start; flex-basis: 180px; gap: 6px; } .acta-toolbar .toolbar-commands button, .acta-toolbar .toolbar-home { padding: 9px 11px; } }
+@media print { .acta-toolbar { display: none !important; } }
+</style>
 </head>
 <body>
   <header>
@@ -142,16 +153,7 @@
     <h1>Acta declaración personal de Carabineros</h1>
   </header>
   
-  <div class="actions no-print">
-    <a class="btn secondary" href="index.html">← Inicio</a>
-    <button onclick="saveFile()">Guardar expediente</button>
-    <button class="secondary" onclick="document.getElementById('load').click()">Abrir expediente</button>
-    <input hidden id="load" type="file" accept=".json,application/json">
-    <button onclick="printActa()">Imprimir / PDF</button>
-    <button onclick="shareActa()">Compartir PDF</button>
-    <button class="secondary" onclick="resetAll()">Nuevo</button>
-    <span id="status" class="progress" role="status"></span>
-  </div>
+  <div class="acta-toolbar actions no-print"><a class="btn secondary toolbar-home" href="index.html">← Inicio</a><div class="toolbar-commands"><button type="button" onclick="saveFile()">Guardar</button><button type="button" class="secondary" onclick="document.getElementById('load').click()">Abrir</button><button type="button" onclick="printActa()">Imprimir</button><button type="button" onclick="shareActa()">Compartir</button><button type="button" class="secondary" onclick="resetAll()">Nuevo</button></div><div class="toolbar-extra"><input hidden id="load" type="file" accept=".json,application/json"><span id="status" class="progress" role="status"></span></div></div>
   
   <main id="main">
     <section class="panel">
@@ -180,14 +182,7 @@
     
 <section class="panel no-print">
       <h2>Finalizar acta</h2>
-      <div class="end-actions-grid">
-        <button onclick="saveFile()">Guardar expediente</button>
-        <button class="secondary" onclick="document.getElementById('load').click()">Abrir expediente</button>
-        <button onclick="printActa()">Imprimir / PDF</button>
-        <button onclick="shareActa()">Compartir PDF</button>
-        <button class="secondary" onclick="resetAll()">Nuevo</button>
-        <a class="btn secondary" href="index.html">Volver al inicio</a>
-      </div>
+      <div class="acta-toolbar end-actions-grid"><a class="btn secondary toolbar-home" href="index.html">← Inicio</a><div class="toolbar-commands"><button type="button" onclick="saveFile()">Guardar</button><button type="button" class="secondary" onclick="document.getElementById('load').click()">Abrir</button><button type="button" onclick="printActa()">Imprimir</button><button type="button" onclick="shareActa()">Compartir</button><button type="button" class="secondary" onclick="resetAll()">Nuevo</button></div></div>
     </section>
   </main>
   
