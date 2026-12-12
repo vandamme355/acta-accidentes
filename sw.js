@@ -1,4 +1,4 @@
-const CACHE = 'actas-v30-shell-23';
+const CACHE = 'actas-v30-shell-24';
 const CORE = ['index.html','accidentes.html','victima.html','minuta.html','salud.html','especies.html','personal.html','manifest.webmanifest'];
 const OPTIONAL = ['icon-180.png','icon-192.png','icon-512.png','icon-maskable.png'];
 const urlFor = name => new URL(name,self.registration.scope).href;
