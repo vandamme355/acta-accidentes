@@ -148,6 +148,27 @@
   .acta-toolbar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media print { .acta-toolbar { display: none !important; } }
+
+    /* Distribución exclusiva de los antecedentes del declarante en pantalla. */
+    @media screen {
+      #person { grid-template-columns: repeat(6, minmax(0, 1fr)); align-items: end; }
+      #person > .person-span-2 { grid-column: span 2; }
+      #person > .person-span-3 { grid-column: span 3; }
+      #person > .person-span-4 { grid-column: span 4; }
+      #person > .person-span-6 { grid-column: 1 / -1; }
+      #person input, #person select { display: block; max-width: 100%; }
+    }
+    @media screen and (max-width: 650px) {
+      #person { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      #person > .fieldbox { grid-column: 1 / -1; }
+      #person > .person-mobile-half { grid-column: span 1; }
+    }
+    @media screen and (max-width: 400px) {
+      #person { column-gap: 8px; }
+      #person > .person-mobile-half input, #person > .person-mobile-half select {
+        font-size: 14px; padding: 8px 5px;
+      }
+    }
 </style>
 <script src="pdf-compat.js"></script><script src="config-profile.js"></script></head>
 <body>
@@ -258,7 +279,21 @@
     
     const GRADOS = ['Carabinero', 'Cabo 2do.', 'Cabo 1ro.', 'Sargento 2do.', 'Sargento 1ro.', 'Suboficial', 'Suboficial Mayor', 'Subteniente', 'Teniente', 'Capitán', 'Mayor'];
     field('person', 'grado_declarante', 'Grado del funcionario que declara', 'select', GRADOS);
-    $('person').prepend(fields.grado_declarante.e.parentElement);
+    // Orden visual y de tabulación del formulario, sin alterar los campos ni el PDF.
+    const declarantLayout = [
+      ['grado_declarante', 2], ['nombre', 4],
+      ['rut', 2], ['nacimiento', 2, true], ['edad', 2, true],
+      ['sexo', 2, true], ['nacionalidad', 2, true], ['civil', 2],
+      ['estudios', 3], ['profesion', 3],
+      ['fono', 3, true], ['celular', 3, true],
+      ['email', 6], ['dom_part', 6], ['dom_com', 6]
+    ];
+    declarantLayout.forEach(([id, span, halfMobile]) => {
+      const box = fields[id].e.parentElement;
+      box.classList.add('person-span-' + span);
+      if (halfMobile) box.classList.add('person-mobile-half');
+      $('person').append(box);
+    });
     field('officer', 'grado_funcionario', 'Grado', 'select', GRADOS);
     field('officer', 'grado', 'Nombre y apellidos del funcionario que toma la declaración', 'text', [], 'two');
     
