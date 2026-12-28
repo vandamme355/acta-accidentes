@@ -68,5 +68,33 @@ function signatureBinding(canvas,owner,profileOwner,clearHistory){
  }
  return {apply,metadata,restore,check};
 }
-window.ActasConfig={signatureBinding,validSignature,KEY,LEGACY,PERSONAL,RANKS,SEX,CIVIL,STUDIES,normalize,get,save:persist,age,person,institution,newDocument,setDocumentInstitution,headerLines,renderHeader,configured,fill,ready};
+// Complete the designated officer in a local active draft without replacing entered data.
+function draftRole(mapping,fields,binding,canvas){
+ let state={data:false,signature:false,locked:false};
+ const norm=v=>String(v||'').trim().replace(/\s+/g,' ').toLocaleLowerCase();
+ function restore(meta,external,previousSignature){
+  state={data:!!(meta&&meta.data),signature:!!(previousSignature||(meta&&meta.signature)),locked:!!(external||(meta&&meta.locked))};
+ }
+ function metadata(){return Object.assign({},state)}
+ async function apply(){
+  if(state.locked)return false;
+  const p=person();
+  if(!p.nombre&&!p.grado)return false;
+  // Existing handwritten or automatic signatures are never replaced.
+  if(canvas){const rgba=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;for(let i=3;i<rgba.length;i+=4)if(rgba[i])return false;}
+  const map=typeof fields==='function'?fields():fields;
+  if(!map)return false;
+  const entries=Object.keys(mapping).map(k=>({e:map[k]&&map[k].e,value:p[mapping[k]]||''}));
+  if(entries.some(x=>!x.e||norm(x.e.value)&&norm(x.e.value)!==norm(x.value)))return false;
+  let changed=false;
+  if(!state.data){
+   for(const x of entries)if(!String(x.e.value||'').trim()&&x.value){if(x.e.tagName==='SELECT'&&!Array.from(x.e.options).some(o=>o.value===x.value))continue;x.e.value=x.value;if(x.e._print)x.e._print.textContent=x.e.value;changed=true}
+   if(p.nombre&&p.grado){state.data=true;changed=true}
+  }
+  if(binding&&!state.signature&&profile.signature&&await binding.apply()){state.signature=true;changed=true}
+  return changed;
+ }
+ return {restore,metadata,apply};
+}
+window.ActasConfig={draftRole,signatureBinding,validSignature,KEY,LEGACY,PERSONAL,RANKS,SEX,CIVIL,STUDIES,normalize,get,save:persist,age,person,institution,newDocument,setDocumentInstitution,headerLines,renderHeader,configured,fill,ready};
 })();
