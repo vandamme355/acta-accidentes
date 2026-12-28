@@ -354,8 +354,9 @@
     const KEY = 'acta-fuerza-cosas-draft-v1';
     let restoring = false;
     
-    function data() {
-      return {
+    const autoSig=ActasConfig.signatureBinding(canvases['firma_funcionario'],()=>[fields['grado'].e.value,fields['nombre'].e.value],p=>[p.grado,p.nombre],()=>{hist['firma_funcionario']=[];});
+function data() {
+      return {autoSignature:autoSig.metadata(),
         type: 'fuerza-en-las-cosas',
         version: 1,institution:ActasConfig.institution(),
         values: Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, v.e.value])),
@@ -403,7 +404,7 @@
       } finally {
         restoring = false;
       }
-      persist();
+      autoSig.restore(d.autoSignature);persist();
     }
     
     function saveFile() {
@@ -430,7 +431,7 @@
           type: 'fuerza-en-las-cosas',
           version: 1,institution:ActasConfig.get().institution,
           values: defaults()
-        });
+        });await autoSig.apply();persist();
       }
     }
     
@@ -457,14 +458,14 @@
           $('status').textContent = 'No se pudo recuperar el borrador.';
         });
       } else {
-        ActasConfig.ready.then(()=>{if(!localStorage.getItem(KEY)){setDefaults();ActasConfig.renderHeader();}}).catch(()=>{});
+        ActasConfig.ready.then(async()=>{if(!localStorage.getItem(KEY)){setDefaults();ActasConfig.renderHeader();if(await autoSig.apply())persist();}}).catch(()=>{});
         $('status').textContent = 'Guardado automático activo';
       }
     } catch (e) {
       $('status').textContent = 'Almacenamiento local no disponible';
     }
     
-    function preparePrint() {
+    function preparePrint() {autoSig.check();
       let host = $('acta-print');
       if (!host) { host = el('div'); host.id = 'acta-print'; document.body.append(host); }
       host.replaceChildren();
