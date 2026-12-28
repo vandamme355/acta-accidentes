@@ -22,13 +22,41 @@ if(isActPage){
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshStaleDraft()});
  window.addEventListener('pagehide',e=>{if(openedDraftEpoch!==draftEpoch())e.stopImmediatePropagation()},true);
 }
-function clearDrafts(){
- let count=0;
+// La copia de accidentes en IndexedDB debe borrarse también. Se espera
+// el fin de la transacción y se conserva cualquier otra clave de la base.
+function clearAccidentBackup(){
+ return new Promise((resolve,reject)=>{
+  if(!window.indexedDB){reject(new Error('IndexedDB no disponible'));return}
+  let settled=false;
+  const fail=()=>{if(!settled){settled=true;reject(new Error('No se pudo borrar la copia de accidentes'))}};
+  let request;
+  try{request=indexedDB.open('ActaAccidentesLocal',1)}catch(e){fail();return}
+  request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains('drafts'))request.result.createObjectStore('drafts')};
+  request.onerror=request.onblocked=fail;
+  request.onsuccess=()=>{
+   const db=request.result;
+   if(settled){db.close();return}
+   try{
+    const tx=db.transaction('drafts','readwrite'),store=tx.objectStore('drafts');
+    const key=DRAFT_KEYS[0],existing=store.get(key);
+    let found=false;
+    existing.onsuccess=()=>{found=existing.result!==undefined;store.delete(key)};
+    tx.oncomplete=()=>{db.close();if(!settled){settled=true;resolve(found)}};
+    tx.onabort=tx.onerror=()=>{db.close();fail()};
+   }catch(e){db.close();fail()}
+  };
+ });
+}
+async function clearDrafts(){
+ const removed=new Set();
+ // Cambiar primero la generación invalida las escrituras pendientes de
+ // páginas abiertas y los viejos respaldos, incluso si IndexedDB falla.
+ localStorage.setItem(DRAFT_RESET_KEY,'v75:'+Date.now()+'-'+Math.random().toString(36).slice(2));
  for(const key of DRAFT_KEYS){
-  if(localStorage.getItem(key)!==null){localStorage.removeItem(key);count++}
+  if(localStorage.getItem(key)!==null){localStorage.removeItem(key);removed.add(key)}
  }
- localStorage.setItem(DRAFT_RESET_KEY,Date.now()+'-'+Math.random().toString(36).slice(2));
- return count;
+ if(await clearAccidentBackup())removed.add(DRAFT_KEYS[0]);
+ return removed.size;
 }
 const LEGACY={prefectura:'PREFECTURA ACONCAGUA NRO. 7',unidad:'2DA COM SAN FELIPE',comuna:'San Felipe'};
 const EMPTY={prefectura:'',unidad:'',comuna:''};
@@ -124,5 +152,5 @@ function draftRole(mapping,fields,binding,canvas){
  }
  return {restore,metadata,apply};
 }
-window.ActasConfig={clearDrafts,draftRole,signatureBinding,validSignature,KEY,LEGACY,PERSONAL,RANKS,SEX,CIVIL,STUDIES,normalize,get,save:persist,age,person,institution,newDocument,setDocumentInstitution,headerLines,renderHeader,configured,fill,ready};
+window.ActasConfig={draftResetVersion:75,clearDrafts,draftRole,signatureBinding,validSignature,KEY,LEGACY,PERSONAL,RANKS,SEX,CIVIL,STUDIES,normalize,get,save:persist,age,person,institution,newDocument,setDocumentInstitution,headerLines,renderHeader,configured,fill,ready};
 })();
