@@ -149,10 +149,10 @@
 }
 @media print { .acta-toolbar { display: none !important; } }
 </style>
-<script src="pdf-compat.js"></script></head>
+<script src="pdf-compat.js"></script><script src="config-profile.js"></script></head>
 <body>
   <header>
-    <div class="institution">
+    <div data-institution-header class="institution">
       CARABINEROS DE CHILE<br>
       PREF. ACONCAGUA NRO.7<br>
       2DA. COM. SAN FELIPE
@@ -350,11 +350,11 @@
     function defaults() {
       const now = new Date();
       const pad = n => String(n).padStart(2, '0');
-      return {
+      return {...Object.fromEntries(Object.entries({'grado_declarante':'grado','nombre':'nombre','edad':'edad','rut':'rut','nacimiento':'nacimiento','sexo':'sexo','nacionalidad':'nacionalidad','fono':'fono','celular':'celular','dom_part':'dom_part','dom_com':'dom_com','email':'email','civil':'civil','estudios':'estudios','profesion':'profesion'}).map(([k,v])=>[k,ActasConfig.person()[v]||''])),
         fecha_hecho: now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()),
         fecha_denuncia: now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()),
         hora_denuncia: pad(now.getHours()) + ':' + pad(now.getMinutes()),
-        comuna_hecho: 'San Felipe'
+        comuna_hecho: ActasConfig.get().institution.comuna
       };
     }
     
@@ -372,7 +372,7 @@
     function data() {
       return {
         type: 'declaracion-personal-carabineros',
-        version: 1,
+        version: 1,institution:ActasConfig.institution(),
         values: Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, v.e.value])),
         signatures: Object.fromEntries(Object.entries(canvases).map(([k, c]) => [k, c.toDataURL()]))
       };
@@ -392,6 +392,7 @@
       if (d?.type !== 'declaracion-personal-carabineros' || d.version !== 1 || !d.values) {
         throw Error('Este archivo no corresponde a una declaración del personal de Carabineros.');
       }
+      ActasConfig.setDocumentInstitution(d.institution);
       restoring = true;
       try {
         for (const [k, v] of Object.entries(fields)) {
@@ -442,7 +443,7 @@
       if (confirm('¿Borrar el borrador actual de la declaración?')) {
         await restore({
           type: 'declaracion-personal-carabineros',
-          version: 1,
+          version: 1,institution:ActasConfig.get().institution,
           values: defaults()
         });
       }
@@ -471,6 +472,7 @@
           $('status').textContent = 'No se pudo recuperar el borrador.';
         });
       } else {
+        ActasConfig.ready.then(()=>{if(!localStorage.getItem(KEY)){setDefaults();ActasConfig.renderHeader();}}).catch(()=>{});
         $('status').textContent = 'Guardado automático activo';
       }
     } catch (e) {
@@ -496,7 +498,7 @@
       };
       
       const inst = el('div', 'ap-inst');
-      ['CARABINEROS DE CHILE', 'PREF. ACONCAGUA NRO.7', '2DA. COM. SAN FELIPE'].forEach(t => inst.append(el('div', '', t)));
+      ActasConfig.headerLines().forEach(t => inst.append(el('div', '', t)));
       sheet.append(inst, el('div', 'ap-title', 'ACTA DECLARACION PERSONAL DE CARABINEROS'));
       
       const table = el('div', 'ap-table');
