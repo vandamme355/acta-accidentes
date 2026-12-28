@@ -355,8 +355,10 @@
     let restoring = false;
     
     const autoSig=ActasConfig.signatureBinding(canvases['firma_funcionario'],()=>[fields['grado'].e.value,fields['nombre'].e.value],p=>[p.grado,p.nombre],()=>{hist['firma_funcionario']=[];});
+const officerProfile=ActasConfig.draftRole({'grado': 'grado', 'nombre': 'nombre'},fields,autoSig,canvases['firma_funcionario']);
+
 function data() {
-      return {autoSignature:autoSig.metadata(),
+      return {autoSignature:autoSig.metadata(),officerProfile:officerProfile.metadata(),
         type: 'fuerza-en-las-cosas',
         version: 1,institution:ActasConfig.institution(),
         values: Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, v.e.value])),
@@ -374,7 +376,7 @@ function data() {
       }
     }
     
-    async function restore(d) {
+    async function restore(d,external=false) {
       if (d?.type !== 'fuerza-en-las-cosas' || d.version !== 1 || !d.values) {
         throw Error('Este archivo no corresponde a un acta de fuerza en las cosas.');
       }
@@ -404,7 +406,7 @@ function data() {
       } finally {
         restoring = false;
       }
-      autoSig.restore(d.autoSignature);persist();
+      autoSig.restore(d.autoSignature);officerProfile.restore(d.officerProfile,external,d.autoSignature);persist();
     }
     
     function saveFile() {
@@ -418,7 +420,7 @@ function data() {
     
     $('load').onchange = async e => {
       try {
-        if (e.target.files[0]) await restore(JSON.parse(await e.target.files[0].text()));
+        if (e.target.files[0]) await restore(JSON.parse(await e.target.files[0].text()),true);
       } catch (err) {
         alert(err.message);
       }
@@ -431,7 +433,7 @@ function data() {
           type: 'fuerza-en-las-cosas',
           version: 1,institution:ActasConfig.get().institution,
           values: defaults()
-        });await autoSig.apply();persist();
+        });await officerProfile.apply();persist();
       }
     }
     
@@ -454,11 +456,11 @@ function data() {
     try {
       const raw = localStorage.getItem(KEY);
       if (raw) {
-        restore(JSON.parse(raw)).then(() => $('status').textContent = 'Borrador recuperado').catch(() => {
+        restore(JSON.parse(raw)).then(async()=>{await ActasConfig.ready;if(await officerProfile.apply())persist();$('status').textContent='Borrador recuperado';}).catch(() => {
           $('status').textContent = 'No se pudo recuperar el borrador.';
         });
       } else {
-        ActasConfig.ready.then(async()=>{if(!localStorage.getItem(KEY)){setDefaults();ActasConfig.renderHeader();if(await autoSig.apply())persist();}}).catch(()=>{});
+        ActasConfig.ready.then(async()=>{if(!localStorage.getItem(KEY)){setDefaults();ActasConfig.renderHeader();if(await officerProfile.apply())persist();}}).catch(()=>{});
         $('status').textContent = 'Guardado automático activo';
       }
     } catch (e) {
