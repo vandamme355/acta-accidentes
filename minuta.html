@@ -20,6 +20,17 @@
   .acta-toolbar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media print { .acta-toolbar { display: none !important; } }
+
+/* Fechas y horas agrupadas en dos filas, también en pantallas pequeñas. */
+@media screen {
+  #general { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #general > .fieldbox:nth-child(n+5) { grid-column: 1 / -1; }
+  #general > .fieldbox:nth-child(-n+4) input { display: block; max-width: 100%; }
+}
+@media screen and (max-width: 400px) {
+  #general { column-gap: 8px; }
+  #general > .fieldbox:nth-child(-n+4) input { padding: 8px 4px; font-size: 13px; }
+}
 </style><script src="pdf-compat.js"></script><script src="config-profile.js"></script></head><body><header><div data-institution-header class="institution">CARABINEROS DE CHILE<br>PREFECTURA ACONCAGUA NRO. 7<br>2DA COM SAN FELIPE</div><h1>Minuta entrega de detenido</h1></header><div class="acta-toolbar actions no-print"><a class="btn secondary toolbar-home" href="index.html">← Inicio</a><div class="toolbar-commands"><button type="button" onclick="saveFile()">Guardar</button><button type="button" class="secondary" onclick="document.getElementById('load').click()">Abrir</button><button type="button" onclick="printActa()">Imprimir</button><button type="button" onclick="shareActa()">Compartir</button><button type="button" class="secondary" onclick="resetAll()">Nuevo</button></div><div class="toolbar-extra"><input hidden type="file" id="load" accept=".json,application/json"><span id="status" role="status"></span></div></div><main><section class="panel"><h2>Datos de la detención</h2><div id="general" class="grid"></div></section><section class="panel"><h2>Detenidos</h2><div class="fieldbox no-print" style="max-width:260px"><label for="cantidad-detenidos">Cantidad de detenidos</label><input id="cantidad-detenidos" type="number" min="1" step="1" value="1" inputmode="numeric" aria-describedby="cantidad-ayuda"><button type="button" onclick="setDetaineeCount()">Aplicar cantidad</button><p id="cantidad-ayuda" class="hint">Indique la cantidad para habilitar los formularios correspondientes.</p></div><div id="detenidos"></div></section><section class="panel"><h2>Datos de los funcionarios a cargo del procedimiento</h2><div id="funcionarios"></div><button onclick="addPerson('funcionarios')">Agregar funcionario</button></section><section class="panel"><h2>Fiscal de turno y observaciones</h2><div id="final" class="grid"></div></section><section class="panel no-print"><h2>Finalizar minuta</h2><div class="acta-toolbar end-actions-grid"><a class="btn secondary toolbar-home" href="index.html">← Inicio</a><div class="toolbar-commands"><button type="button" onclick="saveFile()">Guardar</button><button type="button" class="secondary" onclick="document.getElementById('load').click()">Abrir</button><button type="button" onclick="printActa()">Imprimir</button><button type="button" onclick="shareActa()">Compartir</button><button type="button" class="secondary" onclick="resetAll()">Nuevo</button></div></div></section></main><script>
 const $=id=>document.getElementById(id),el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e};
 const general=[['fecha','Fecha detención','date'],['hora_det','Hora detención','time'],['fecha_del','Fecha delito','date'],['hora_del','Hora delito','time'],['lugar','Lugar detención'],['comuna','Comuna detención'],['motivo','Motivo detención','textarea']];
