@@ -171,10 +171,10 @@
 .fc-sign-value {min-height:15mm;border-bottom:1px solid #222;display:flex;align-items:flex-end;justify-content:center;overflow-wrap:anywhere;white-space:pre-wrap}
 .fc-sign-value img {width:100%;height:14mm;object-fit:contain}
 </style>
-<script src="pdf-compat.js"></script></head>
+<script src="pdf-compat.js"></script><script src="config-profile.js"></script></head>
 <body>
   <header>
-    <div class="institution">
+    <div data-institution-header class="institution">
       CARABINEROS DE CHILE<br>
       PREF. ACONCAGUA NRO.7<br>
       2DA. COM. SAN FELIPE
@@ -340,7 +340,7 @@
     function defaults() {
       const now = new Date();
       const pad = n => String(n).padStart(2, '0');
-      return {fecha: now.getFullYear() + '-' + pad(now.getMonth()+1) + '-' + pad(now.getDate()), hora: pad(now.getHours()) + ':' + pad(now.getMinutes())};
+      return {...Object.fromEntries(Object.entries({'grado':'grado','nombre':'nombre'}).map(([k,v])=>[k,ActasConfig.person()[v]||''])),fecha: now.getFullYear() + '-' + pad(now.getMonth()+1) + '-' + pad(now.getDate()), hora: pad(now.getHours()) + ':' + pad(now.getMinutes())};
     }
 
     function setDefaults() {
@@ -357,7 +357,7 @@
     function data() {
       return {
         type: 'fuerza-en-las-cosas',
-        version: 1,
+        version: 1,institution:ActasConfig.institution(),
         values: Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, v.e.value])),
         signatures: Object.fromEntries(Object.entries(canvases).map(([k, c]) => [k, c.toDataURL()]))
       };
@@ -377,6 +377,7 @@
       if (d?.type !== 'fuerza-en-las-cosas' || d.version !== 1 || !d.values) {
         throw Error('Este archivo no corresponde a un acta de fuerza en las cosas.');
       }
+      ActasConfig.setDocumentInstitution(d.institution);
       restoring = true;
       try {
         for (const [k, v] of Object.entries(fields)) {
@@ -427,7 +428,7 @@
       if (confirm('¿Borrar el borrador actual del acta?')) {
         await restore({
           type: 'fuerza-en-las-cosas',
-          version: 1,
+          version: 1,institution:ActasConfig.get().institution,
           values: defaults()
         });
       }
@@ -456,6 +457,7 @@
           $('status').textContent = 'No se pudo recuperar el borrador.';
         });
       } else {
+        ActasConfig.ready.then(()=>{if(!localStorage.getItem(KEY)){setDefaults();ActasConfig.renderHeader();}}).catch(()=>{});
         $('status').textContent = 'Guardado automático activo';
       }
     } catch (e) {
@@ -469,7 +471,7 @@
       const sheet = el('article','acta-sheet'); host.append(sheet);
       const val = id => { const e=fields[id].e; return e.type==='date' && e.value ? e.value.split('-').reverse().join('/') : e.value; };
       const inst=el('div','ap-inst');
-      ['CARABINEROS DE CHILE','PREF. ACONCAGUA NRO. 7','2DA COM SAN FELIPE'].forEach(t=>inst.append(el('div','',t)));
+      ActasConfig.headerLines().forEach(t=>inst.append(el('div','',t)));
       sheet.append(inst,el('div','ap-title','ACTA DE FUERZA EN LAS COSAS. (9).'));
       const section=()=>{const b=el('div','ap-section fc-section'); sheet.append(b); return b;};
       const title=(b,t)=>b.append(el('h3','fc-title',t));

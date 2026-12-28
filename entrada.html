@@ -173,10 +173,10 @@
 
 .repeat-row{border:1px solid #d5dfda;border-radius:8px;padding:12px;margin:10px 0}.repeat-row .drawing,#firma_prop .drawing{max-width:480px}textarea{min-height:85px}.er-row{display:grid;grid-template-columns:1fr 1fr;gap:0;border-left:1px solid #222;border-top:1px solid #222;break-inside:avoid}.er-row:last-child{border-bottom:1px solid #222}.er-cell{border-right:1px solid #222;padding:4px;min-height:20px;white-space:pre-wrap;overflow-wrap:anywhere}.er-confirm{font-size:9pt;font-weight:bold;margin:2mm 0}.er-section{break-inside:auto}.er-signature{margin:3mm 0;break-inside:avoid}
 </style>
-<script src="pdf-compat.js"></script></head>
+<script src="pdf-compat.js"></script><script src="config-profile.js"></script></head>
 <body>
   <header>
-    <div class="institution">
+    <div data-institution-header class="institution">
       CARABINEROS DE CHILE<br>
       PREF. ACONCAGUA NRO.7<br>
       2DA. COM. SAN FELIPE
@@ -343,7 +343,7 @@
     function defaults() {
       const now = new Date();
       const pad = n => String(n).padStart(2, '0');
-      return {fecha: now.getFullYear() + '-' + pad(now.getMonth()+1) + '-' + pad(now.getDate()), inicio: pad(now.getHours()) + ':' + pad(now.getMinutes())};
+      return {...Object.fromEntries(Object.entries({'grado':'grado','nombre':'nombre'}).map(([k,v])=>[k,ActasConfig.person()[v]||''])),fecha: now.getFullYear() + '-' + pad(now.getMonth()+1) + '-' + pad(now.getDate()), inicio: pad(now.getHours()) + ':' + pad(now.getMinutes())};
     }
 
     function setDefaults() {
@@ -360,7 +360,7 @@
     function data() {
       return {
         type: 'entrada-registro-incautacion',
-        version: 1,
+        version: 1,institution:ActasConfig.institution(),
         speciesCount, officerCount,
         values: Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, v.e.value])),
         signatures: Object.fromEntries(Object.entries(canvases).map(([k, c]) => [k, c.toDataURL()]))
@@ -381,6 +381,7 @@
       if (d?.type !== 'entrada-registro-incautacion' || d.version !== 1 || !d.values) {
         throw Error('Este archivo no corresponde a un acta de entrada, registro e incautación.');
       }
+      ActasConfig.setDocumentInstitution(d.institution);
       restoring = true;
       try {
         resizeRepeats(Math.max(4, Number.isSafeInteger(d.speciesCount) ? d.speciesCount : 4), Math.max(1, Number.isSafeInteger(d.officerCount) ? d.officerCount : 1));
@@ -432,7 +433,7 @@
       if (confirm('¿Borrar el borrador actual del acta?')) {
         await restore({
           type: 'entrada-registro-incautacion',
-          version: 1,
+          version: 1,institution:ActasConfig.get().institution,
           values: defaults()
         });
       }
@@ -461,6 +462,7 @@
           $('status').textContent = 'No se pudo recuperar el borrador.';
         });
       } else {
+        ActasConfig.ready.then(()=>{if(!localStorage.getItem(KEY)){setDefaults();ActasConfig.renderHeader();}}).catch(()=>{});
         $('status').textContent = 'Guardado automático activo';
       }
     } catch (e) {
@@ -470,7 +472,7 @@
     function preparePrint(){
       let host=$('acta-print');if(!host){host=el('div');host.id='acta-print';document.body.append(host)}host.replaceChildren();const sheet=el('article','acta-sheet');host.append(sheet);
       const val=id=>{const e=fields[id].e;return e.type==='date'&&e.value?e.value.split('-').reverse().join('/'):e.value};
-      const inst=el('div','ap-inst');['CARABINEROS DE CHILE','PREF. ACONCAGUA N° 7','2DA COM. SAN FELIPE'].forEach(t=>inst.append(el('div','',t)));sheet.append(inst,el('div','ap-title','ACTA Y CERTIFICACIÓN DE ENTRADA Y REGISTRO EN LUGAR CERRADO E INCAUTACIÓN (ART. 205, 206, 211, 212 y 217 del CPP). (3)'));
+      const inst=el('div','ap-inst');ActasConfig.headerLines().forEach(t=>inst.append(el('div','',t)));sheet.append(inst,el('div','ap-title','ACTA Y CERTIFICACIÓN DE ENTRADA Y REGISTRO EN LUGAR CERRADO E INCAUTACIÓN (ART. 205, 206, 211, 212 y 217 del CPP). (3)'));
       const section=(t,h)=>{const b=el('div','ap-section fc-section er-section');b.append(el('h3','fc-title',t));if(h)b.append(el('div','fc-hint',h));sheet.append(b);return b};
       const line=(b,label,id,min=5)=>{const r=el('div','fc-detail');if(label)r.append(el('div','fc-question',label));const v=el('div','fc-writing',val(id));v.style.minHeight=min+'mm';r.append(v);b.append(r)};
       const inline=(b,entries)=>{const r=el('div','ap-row fc-inline');for(const [label,id] of entries){const item=el('div','fc-item');item.style.flex='1 1 0';item.append(el('span','fc-label',label),el('span','fc-blank',val(id)));r.append(item)}b.append(r)};
