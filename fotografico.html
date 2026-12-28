@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#103f35">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Set fotográfico</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f3;color:#172b25;font:15px system-ui,sans-serif}header{background:#103f35;color:white;padding:24px 20px}header .institution{display:table;text-align:center;font-size:14px;font-weight:600}header .institution p{margin:0}h1{font-size:25px;margin:8px 0 0}h2{font-size:18px;margin:0 0 12px;color:#154b3c}main{max-width:1180px;margin:20px auto;padding:0 15px}section{background:white;border:1px solid #d5dfda;border-radius:12px;padding:18px;margin-bottom:14px}.toolbar{display:flex;flex-wrap:wrap;padding:8px;gap:0;background:white;border-bottom:1px solid #ccd8d2}.toolbar.top{position:sticky;top:0;z-index:5}.toolbar>a,.toolbar>button{flex:1 1 calc(16.66% - 8px);margin:4px;min-height:44px;text-align:center;display:flex;align-items:center;justify-content:center}button,.btn{background:#155748;color:white;border:0;border-radius:8px;padding:10px 12px;font:inherit;cursor:pointer;text-decoration:none}button.secondary,.secondary{background:#e6eeea;color:#193e33}button:disabled{opacity:.5;cursor:default}input,textarea{font:inherit;color:inherit;border:1px solid #b9c9c2;border-radius:7px;padding:10px;background:white;min-width:0;width:100%}textarea{min-height:76px;resize:vertical}#gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:14px}#gallery>div{min-width:0;border:1px solid #d5dfda;border-radius:8px;padding:10px}#gallery img{display:block;width:100%;max-height:340px;object-fit:contain;margin-bottom:8px}#gallery button{margin-top:8px}#gallery label{display:block;font-weight:600;margin:0 0 6px}.hint,#draft-status{font-size:13px;color:#53665d}.hint{margin:0 0 12px}#draft-status{max-width:1180px;margin:8px auto;padding:0 16px}#modal[hidden],#print-pages[hidden],[hidden]{display:none!important}#modal{position:fixed;top:0;right:0;bottom:0;left:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.48);z-index:20;padding:16px}#modal section{width:100%;max-width:500px;max-height:100%;overflow:auto}#modal button{margin:4px}#print-pages{display:none}
+@media(max-width:650px){.toolbar>a,.toolbar>button{flex-basis:calc(33.33% - 8px);padding:8px 3px}input,textarea{font-size:16px}section{padding:14px}}@media(max-width:300px){.toolbar>a,.toolbar>button{flex-basis:calc(50% - 8px)}#gallery{grid-template-columns:1fr}}
+@page{size:A4;margin:12mm}
+@media print{body{background:white}body>header,body>.toolbar,body>main,#draft-status,#modal{display:none!important}#print-pages,#print-pages[hidden]{display:block!important}#print-pages img{width:186mm;height:273mm;display:block;page-break-after:always;break-after:page}#print-pages img:last-child{page-break-after:auto;break-after:auto}}
+</style>
+<script src="config-profile.js"></script>
+</head>
+<body>
+<header><div class="institution" data-institution-header><p>CARABINEROS DE CHILE</p><p>PREFECTURA ACONCAGUA NRO. 7</p><p>2DA COM SAN FELIPE</p></div><h1>Set fotográfico</h1></header>
+<nav class="toolbar top" aria-label="Acciones del set fotográfico">
+<a class="btn secondary" href="index.html">← Inicio</a><button type="button" data-action="save">Guardar</button><button type="button" class="secondary" data-action="open">Abrir</button><button type="button" data-action="print">Imprimir</button><button type="button" data-action="share">Compartir</button><button type="button" class="secondary" data-action="new">Nuevo</button>
+</nav>
+<p id="draft-status" role="status" aria-live="polite">Abriendo borrador local…</p>
+<main>
+<section><h2>Anexo fotográfico</h2><p class="hint">Agregue las fotografías del procedimiento e indique la descripción de cada una.</p><label for="photos">Seleccionar fotografías</label><input type="file" id="photos" accept="image/*" multiple disabled><input type="file" id="load" accept=".json,application/json" hidden><div id="gallery"></div><p id="empty" class="hint">Todavía no hay fotografías.</p></section>
+<section><h2>Finalizar set fotográfico</h2><nav class="toolbar" aria-label="Acciones al finalizar"><a class="btn secondary" href="index.html">← Inicio</a><button type="button" data-action="save">Guardar</button><button type="button" class="secondary" data-action="open">Abrir</button><button type="button" data-action="print">Imprimir</button><button type="button" data-action="share">Compartir</button><button type="button" class="secondary" data-action="new">Nuevo</button></nav></section>
+</main>
+<div id="modal" hidden><section role="dialog" aria-modal="true" aria-labelledby="modal-title"><h2 id="modal-title"></h2><p id="modal-status" role="status"></p><div id="modal-buttons"></div></section></div>
+<div id="print-pages" hidden></div>
+<script>
+'use strict';
+const KEY='acta-fotografico-draft-v1',EPOCH='actas.drafts.reset';
+const $=id=>document.getElementById(id);
+const el=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e;};
+const epoch=()=>{try{return localStorage.getItem(EPOCH)||''}catch(e){return null}};
+const openedEpoch=epoch();
+let photos=[],db=null,ready=false,dirty=false,timer=null,last=null,busy=false,printURLs=[];
+function status(t){$('draft-status').textContent=t;}
+function syncButtons(){document.querySelectorAll('[data-action]').forEach(b=>{b.disabled=!ready||busy});$('photos').disabled=!ready||busy;}
+function readFile(file,mode){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(r.error||Error('No se pudo leer el archivo'));if(mode==='text')r.readAsText(file);else if(mode==='buffer')r.readAsArrayBuffer(file);else r.readAsDataURL(file);});}
+function image(src){return new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error('No se pudo abrir una fotografía'));im.src=src;});}
+function validPhotos(p){return Array.isArray(p)&&p.every(v=>v&&typeof v.src==='string'&&/^data:image\/[a-z0-9.+-]+;base64,[a-z0-9+/=]+$/i.test(v.src)&&typeof v.caption==='string');}
+function data(){return {type:'set-fotografico',version:1,institution:ActasConfig.institution(),photos:photos.map(p=>({src:p.src,caption:p.caption}))};}
+function restore(d){if(!d||d.type!=='set-fotografico'||d.version!==1||!validPhotos(d.photos))throw Error('Seleccione un archivo guardado del set fotográfico.');photos=d.photos.map(p=>({src:p.src,caption:p.caption}));if(d.institution)ActasConfig.setDocumentInstitution(d.institution);else ActasConfig.newDocument();render();}
+function render(){clearPrint();const g=$('gallery');g.textContent='';$('empty').hidden=photos.length>0;photos.forEach((p,i)=>{const card=el('div'),im=el('img'),label=el('label','Fotografía '+(i+1)),t=el('textarea'),b=el('button','Eliminar');im.src=p.src;im.alt='Fotografía '+(i+1);label.htmlFor='caption-'+i;t.id=label.htmlFor;t.placeholder='Descripción de fotografía';t.value=p.caption;t.oninput=()=>{p.caption=t.value;clearPrint();schedule()};b.type='button';b.className='secondary';b.onclick=()=>{photos.splice(i,1);render();schedule();};card.appendChild(im);card.appendChild(label);card.appendChild(t);card.appendChild(b);g.appendChild(card);});}
+function openDB(){return new Promise(resolve=>{try{const r=indexedDB.open('ActaAccidentesLocal',1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('drafts'))r.result.createObjectStore('drafts')};r.onsuccess=()=>resolve(r.result);r.onerror=r.onblocked=()=>resolve(null)}catch(e){resolve(null)}});}
+function readDB(){return new Promise(resolve=>{try{if(!db)return resolve(null);const r=db.transaction('drafts','readonly').objectStore('drafts').get(KEY);r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>resolve(null)}catch(e){resolve(null)}});}
+function writeDB(record){return new Promise(resolve=>{try{if(!db||epoch()!==openedEpoch)return resolve(false);const tx=db.transaction('drafts','readwrite');tx.objectStore('drafts').put(record,KEY);tx.oncomplete=()=>resolve(true);tx.onerror=tx.onabort=()=>resolve(false)}catch(e){resolve(false)}});}
+function saveDraft(){clearTimeout(timer);if(!ready||epoch()!==openedEpoch)return;const record={at:Date.now(),epoch:openedEpoch,data:data()};last=record;dirty=false;let local=false;try{localStorage.setItem(KEY,JSON.stringify(record));local=true}catch(e){}status(local?'Borrador guardado en este dispositivo.':'Guardando borrador…');writeDB(record).then(ok=>{if(last!==record)return;if(ok||local)status('Borrador guardado en este dispositivo.');else{dirty=true;status('No se pudo guardar localmente. Usa Guardar para conservar una copia.')}});}
+function schedule(){if(!ready||epoch()!==openedEpoch)return;dirty=true;clearTimeout(timer);timer=setTimeout(saveDraft,400);status('Cambios pendientes de guardar…');}
+window.addEventListener('pagehide',()=>{if(dirty)saveDraft();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&dirty)saveDraft();});
+$('photos').onchange=async e=>{const files=Array.from(e.target.files);busy=true;syncButtons();let errors=0;for(const file of files){try{if(!/^image\//i.test(file.type))throw Error('Formato no admitido');const src=await readFile(file);await image(src);photos.push({src,caption:''});}catch(err){errors++;}}e.target.value='';render();busy=false;syncButtons();saveDraft();if(errors)alert('No se pudieron abrir '+errors+' fotografías. Utilice imágenes JPEG o PNG.');};
+function name(ext){const d=new Date();return 'set_fotografico_'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.'+ext;}
+function download(blob,filename){const u=URL.createObjectURL(blob),a=el('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);}
+$('load').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await readFile(f,'text'));if(!d||d.type!=='set-fotografico'||d.version!==1||!validPhotos(d.photos))throw Error('Archivo de set fotográfico no válido.');if(photos.length&&!confirm('¿Reemplazar el set fotográfico actual por el archivo seleccionado?'))return;restore(d);saveDraft();}catch(err){alert(err.message||'No se pudo abrir el archivo.');}};
+function wrap(ctx,text,width){const lines=[];String(text||'').split(/\r?\n/).forEach(par=>{let line='';par.split(/\s+/).forEach(word=>{if(!word)return;const joined=line?line+' '+word:word;if(ctx.measureText(joined).width<=width){line=joined;return;}if(line){lines.push(line);line='';}Array.from(word).forEach(ch=>{if(line&&ctx.measureText(line+ch).width>width){lines.push(line);line='';}line+=ch;});});lines.push(line);});return lines;}
+function jpeg(c){return new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(Error('No se pudo generar la página')),'image/jpeg',.94));}
+// Same paper and two-column photo layout as the traffic acta. The canvas
+// pages are shared by Print and Share, so neither depends on browser text layout.
+async function makePages(){
+ const W=703,H=1032,S=2,GAP=12,CW=(W-GAP)/2,LH=16;const pages=[];let c,ctx,y;
+ function start(){c=document.createElement('canvas');c.width=W*S;c.height=H*S;ctx=c.getContext('2d');ctx.scale(S,S);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);ctx.fillStyle='#111';ctx.font='bold 13px Arial';ctx.textAlign='left';let hy=15;ActasConfig.headerLines().forEach(l=>{wrap(ctx,l,W).forEach(line=>{ctx.fillText(line,0,hy);hy+=16;});});ctx.font='bold 20px Arial';ctx.textAlign='center';ctx.fillText('SET FOTOGRÁFICO',W/2,hy+14);ctx.textAlign='left';y=hy+33;}
+ async function finish(){const b=await jpeg(c);pages.push({blob:b,bytes:new Uint8Array(await readFile(b,'buffer')),w:c.width,h:c.height});c.width=c.height=1;}
+ start();
+ for(let i=0;i<photos.length;i+=2){
+  ctx.font='13px Arial';const pair=photos.slice(i,i+2);
+  const row=[];for(const p of pair){const im=await image(p.src),ratio=Math.min(CW/im.naturalWidth,321/im.naturalHeight);row.push({im,w:im.naturalWidth*ratio,h:im.naturalHeight*ratio,lines:wrap(ctx,p.caption,CW)});}
+  const ih=Math.max.apply(null,row.map(a=>a.h));const longest=Math.max.apply(null,row.map(a=>a.lines.length));
+  const total=ih+24+longest*LH+14;if(y+Math.min(total,ih+24+LH+14)>H-4 || (total<H-110&&y+total>H-4)){await finish();start();}
+  for(let j=0;j<row.length;j++){const a=row[j],x=j*(CW+GAP);ctx.drawImage(a.im,x+(CW-a.w)/2,y+(ih-a.h)/2,a.w,a.h);ctx.font='bold 13px Arial';ctx.fillText('Fotografía '+(i+j+1),x,y+ih+17);}
+  y+=ih+24;let offset=0;
+  while(offset<longest){
+   let fit=Math.floor((H-y-12)/LH);if(fit<1){await finish();start();ctx.font='bold 13px Arial';for(let j=0;j<row.length;j++)if(row[j].lines.length>offset)ctx.fillText('Fotografía '+(i+j+1)+' (continuación)',j*(CW+GAP),y+14);y+=24;fit=Math.floor((H-y-12)/LH);}
+   ctx.font='13px Arial';for(let j=0;j<row.length;j++)row[j].lines.slice(offset,offset+fit).forEach((l,k)=>ctx.fillText(l,j*(CW+GAP),y+13+k*LH));const used=Math.min(fit,longest-offset);y+=used*LH;offset+=used;
+  }y+=14;
+ }
+ await finish();return pages;
+}
+function assemblePrintPDF(pages){const enc=new TextEncoder(),chunks=[],offsets=[0];let length=0;const add=x=>{const b=typeof x==='string'?enc.encode(x):x;chunks.push(b);length+=b.length};const obj=(i,body)=>{offsets[i]=length;add(`${i} 0 obj\n`);add(body);add('\nendobj\n')};add('%PDF-1.4\n');obj(1,'<< /Type /Catalog /Pages 2 0 R >>');obj(2,`<< /Type /Pages /Count ${pages.length} /Kids [${pages.map((_,i)=>`${3+i*3} 0 R`).join(' ')}] >>`);pages.forEach((p,i)=>{const id=3+i*3;obj(id,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.276 841.89] /Resources << /XObject << /Im0 ${id+1} 0 R >> >> /Contents ${id+2} 0 R >>`);offsets[id+1]=length;add(`${id+1} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.bytes.length} >>\nstream\n`);add(p.bytes);add('\nendstream\nendobj\n');const stream='q\n527.244 0 0 773.858 34.016 34.016 cm\n/Im0 Do\nQ\n';obj(id+2,`<< /Length ${enc.encode(stream).length} >>\nstream\n${stream}endstream`)});const xref=length;add(`xref\n0 ${offsets.length}\n0000000000 65535 f \n`);for(let i=1;i<offsets.length;i++)add(`${String(offsets[i]).padStart(10,'0')} 00000 n \n`);add(`trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);return new Blob(chunks,{type:'application/pdf'})}
+
+function showModal(title,message){$('modal-title').textContent=title;$('modal-status').textContent=message;$('modal-buttons').textContent='';$('modal').hidden=false;}
+function modalButton(label,fn){const b=el('button',label);b.type='button';b.onclick=fn;$('modal-buttons').appendChild(b);return b;}
+function closeModal(){$('modal').hidden=true;}
+function clearPrint(){printURLs.forEach(u=>URL.revokeObjectURL(u));printURLs=[];$('print-pages').textContent='';$('print-pages').hidden=true;}
+async function output(action){if(!photos.length){alert('Agregue al menos una fotografía.');return;}busy=true;syncButtons();showModal(action==='print'?'Imprimir set fotográfico':'Compartir set fotográfico','Generando PDF…');try{const pages=await makePages();const pdf=assemblePrintPDF(pages);if(action==='print'){clearPrint();for(const p of pages){const u=URL.createObjectURL(p.blob);printURLs.push(u);const im=await image(u);$('print-pages').appendChild(im);}$('print-pages').hidden=false;$('modal-status').textContent='Documento listo para imprimir.';modalButton('Imprimir',()=>{closeModal();window.print();});modalButton('Descargar PDF',()=>download(pdf,name('pdf')));modalButton('Cerrar',()=>{closeModal();clearPrint();});}
+ else{let f=null,native=false;try{f=new File([pdf],name('pdf'),{type:'application/pdf'});native=!!navigator.share&&!!navigator.canShare&&navigator.canShare({files:[f]});}catch(e){}$('modal-status').textContent=native?'PDF listo. Seleccione Compartir PDF.':'PDF listo. Descárguelo y adjúntelo en WhatsApp, correo u otra aplicación.';if(native)modalButton('Compartir PDF',async()=>{try{await navigator.share({files:[f],title:'Set fotográfico'})}catch(e){if(e.name!=='AbortError')$('modal-status').textContent='No se pudo compartir. Puede descargar el PDF.';}});modalButton('Descargar PDF',()=>download(pdf,name('pdf')));modalButton('Ver PDF',()=>{const u=URL.createObjectURL(pdf);window.open(u,'_blank');setTimeout(()=>URL.revokeObjectURL(u),120000);});modalButton('Cerrar',closeModal);}
+ }catch(e){$('modal-status').textContent='No se pudo generar el PDF: '+e.message;modalButton('Cerrar',closeModal);}finally{busy=false;syncButtons();}}
+document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>{if(!ready||busy)return;const action=b.getAttribute('data-action');if(action==='open')$('load').click();else if(action==='save'){saveDraft();download(new Blob([JSON.stringify(data())],{type:'application/json'}),name('json'));}else if(action==='new'){if(!photos.length||confirm('¿Crear un nuevo set fotográfico y borrar el borrador actual?')){photos=[];ActasConfig.newDocument();render();saveDraft();}}else output(action);});
+window.addEventListener('afterprint',clearPrint);
+syncButtons();
+(async()=>{await ActasConfig.ready;let local=null;try{local=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}db=await openDB();const stored=await readDB();if(epoch()!==openedEpoch){location.reload();return;}const record=[local,stored].filter(r=>r&&r.epoch===openedEpoch&&r.data&&r.data.type==='set-fotografico'&&r.data.version===1&&validPhotos(r.data.photos)).sort((a,b)=>b.at-a.at)[0];if(record){restore(record.data);status('Borrador recuperado de este dispositivo.');}else{ActasConfig.newDocument();render();status('Guardado automático local activo.');}ready=true;syncButtons();})().catch(e=>{status('No se pudo recuperar el borrador. Vuelva a abrir el set fotográfico.');});
+if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body>
+</html>
