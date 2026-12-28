@@ -149,7 +149,7 @@
 }
 @media print { .acta-toolbar { display: none !important; } }
 </style>
-</head>
+<script src="pdf-compat.js"></script></head>
 <body>
   <header>
     <div class="institution">
@@ -659,6 +659,7 @@
         const copy = $('acta-print').firstElementChild.cloneNode(true);
         d.body.append(copy);
         
+        const pdfCompatible = !!window.ActasPDFCompat && ActasPDFCompat.applyFrame(d);
         await Promise.all([...d.images].map(i => i.decode().catch(() => {})));
         await d.fonts.ready;
         
@@ -704,6 +705,7 @@
             if (n.nodeType === 1) {
               walk(n);
             } else if (n.nodeType === 3 && n.textContent.trim()) {
+              if (pdfCompatible) { ActasPDFCompat.collect(d, n, s, nodes, lines); continue; }
               const range = d.createRange();
               const str = n.textContent;
               let group = null;
@@ -793,7 +795,7 @@
               const m = ctx.measureText(n.text);
               const ascent = m.fontBoundingBoxAscent ?? m.actualBoundingBoxAscent ?? parseFloat(s.fontSize) * .8;
               const descent = m.fontBoundingBoxDescent ?? m.actualBoundingBoxDescent ?? parseFloat(s.fontSize) * .2;
-              const base = n.y + (n.h - (ascent + descent)) / 2 + ascent;
+              const base = pdfCompatible ? ActasPDFCompat.baseline(ctx, n) : (n.y + (n.h - (ascent + descent)) / 2 + ascent);
               ctx.fillText(n.text, n.x, base);
               if (s.textDecorationLine.includes('underline') || s.textDecorationLine === 'none' && false) {
                 ctx.strokeStyle = s.color;
