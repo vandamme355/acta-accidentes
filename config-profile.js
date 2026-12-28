@@ -2,12 +2,12 @@
 (function(){
 'use strict';
 const KEY='actas.config.v60';
-// Solo los borradores activos de las ocho actas, no la configuración ni las preferencias PDF.
-const DRAFT_KEYS = ['acta-accidentes-draft-v18','acta-victima-draft-v1','acta-minuta-entrega-v1','acta-salud-draft-v1','acta-especies-draft-v1','acta-personal-carabineros-draft-v1','acta-fuerza-cosas-draft-v1','acta-entrada-registro-draft-v1'];
+// Solo los borradores activos de las actas y del set fotográfico, no la configuración ni las preferencias PDF.
+const DRAFT_KEYS = ['acta-accidentes-draft-v18','acta-victima-draft-v1','acta-minuta-entrega-v1','acta-salud-draft-v1','acta-especies-draft-v1','acta-personal-carabineros-draft-v1','acta-fuerza-cosas-draft-v1','acta-entrada-registro-draft-v1','acta-fotografico-draft-v1'];
 const DRAFT_RESET_KEY = 'actas.drafts.reset';
 function draftEpoch(){try{return localStorage.getItem(DRAFT_RESET_KEY)||''}catch(e){return ''}}
 const openedDraftEpoch=draftEpoch();
-const isActPage=/^(accidentes|victima|minuta|salud|especies|personal|fuerza|entrada)\.html$/.test(location.pathname.split('/').pop());
+const isActPage=/^(accidentes|victima|minuta|salud|especies|personal|fuerza|entrada|fotografico)\.html$/.test(location.pathname.split('/').pop());
 let refreshingDraft=false;
 function refreshStaleDraft(){
  if(!isActPage||openedDraftEpoch===draftEpoch()||refreshingDraft)return;
@@ -24,11 +24,11 @@ if(isActPage){
 }
 // La copia de accidentes en IndexedDB debe borrarse también. Se espera
 // el fin de la transacción y se conserva cualquier otra clave de la base.
-function clearAccidentBackup(){
+function clearPhotoBackups(){
  return new Promise((resolve,reject)=>{
   if(!window.indexedDB){reject(new Error('IndexedDB no disponible'));return}
   let settled=false;
-  const fail=()=>{if(!settled){settled=true;reject(new Error('No se pudo borrar la copia de accidentes'))}};
+  const fail=()=>{if(!settled){settled=true;reject(new Error('No se pudieron borrar las copias fotográficas'))}};
   let request;
   try{request=indexedDB.open('ActaAccidentesLocal',1)}catch(e){fail();return}
   request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains('drafts'))request.result.createObjectStore('drafts')};
@@ -38,9 +38,11 @@ function clearAccidentBackup(){
    if(settled){db.close();return}
    try{
     const tx=db.transaction('drafts','readwrite'),store=tx.objectStore('drafts');
-    const key=DRAFT_KEYS[0],existing=store.get(key);
-    let found=false;
-    existing.onsuccess=()=>{found=existing.result!==undefined;store.delete(key)};
+    const found=[];
+    for(const key of [DRAFT_KEYS[0],DRAFT_KEYS[DRAFT_KEYS.length-1]]){
+      const existing=store.get(key);
+      existing.onsuccess=()=>{if(existing.result!==undefined)found.push(key);store.delete(key)};
+    }
     tx.oncomplete=()=>{db.close();if(!settled){settled=true;resolve(found)}};
     tx.onabort=tx.onerror=()=>{db.close();fail()};
    }catch(e){db.close();fail()}
@@ -55,7 +57,7 @@ async function clearDrafts(){
  for(const key of DRAFT_KEYS){
   if(localStorage.getItem(key)!==null){localStorage.removeItem(key);removed.add(key)}
  }
- if(await clearAccidentBackup())removed.add(DRAFT_KEYS[0]);
+ for(const key of await clearPhotoBackups())removed.add(key);
  return removed.size;
 }
 const LEGACY={prefectura:'PREFECTURA ACONCAGUA NRO. 7',unidad:'2DA COM SAN FELIPE',comuna:'San Felipe'};
@@ -152,5 +154,6 @@ function draftRole(mapping,fields,binding,canvas){
  }
  return {restore,metadata,apply};
 }
-window.ActasConfig={draftResetVersion:75,clearDrafts,draftRole,signatureBinding,validSignature,KEY,LEGACY,PERSONAL,RANKS,SEX,CIVIL,STUDIES,normalize,get,save:persist,age,person,institution,newDocument,setDocumentInstitution,headerLines,renderHeader,configured,fill,ready};
+window.ActasConfig={draftResetVersion:79,clearDrafts,draftRole,signatureBinding,validSignature,KEY,LEGACY,PERSONAL,RANKS,SEX,CIVIL,STUDIES,normalize,get,save:persist,age,person,institution,newDocument,setDocumentInstitution,headerLines,renderHeader,configured,fill,ready};
 })();
+
