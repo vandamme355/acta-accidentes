@@ -1,0 +1,25 @@
+name: Build Android compatibility launcher
+on:
+  push:
+    branches: ['v77-lanzador-android']
+    paths:
+      - 'launcher/**'
+      - '.github/workflows/build-compat-apk.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build unsigned launcher
+        run: bash launcher/build.sh
+      - name: Upload unsigned APK and SDK signer
+        uses: actions/upload-artifact@v4
+        with:
+          name: actas-compat-unsigned
+          path: |
+            launcher/build/actas-unsigned.apk
+            launcher/build/apksigner.jar
+          if-no-files-found: error
