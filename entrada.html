@@ -173,7 +173,7 @@
 
 .repeat-row{border:1px solid #d5dfda;border-radius:8px;padding:12px;margin:10px 0}.repeat-row .drawing,#firma_prop .drawing{max-width:480px}textarea{min-height:85px}.er-row{display:grid;grid-template-columns:1fr 1fr;gap:0;border-left:1px solid #222;border-top:1px solid #222;break-inside:avoid}.er-row:last-child{border-bottom:1px solid #222}.er-cell{border-right:1px solid #222;padding:4px;min-height:20px;white-space:pre-wrap;overflow-wrap:anywhere}.er-confirm{font-size:9pt;font-weight:bold;margin:2mm 0}.er-section{break-inside:auto}.er-signature{margin:3mm 0;break-inside:avoid}
 </style>
-</head>
+<script src="pdf-compat.js"></script></head>
 <body>
   <header>
     <div class="institution">
@@ -528,6 +528,7 @@
         const copy = $('acta-print').firstElementChild.cloneNode(true);
         d.body.append(copy);
         
+        const pdfCompatible = !!window.ActasPDFCompat && ActasPDFCompat.applyFrame(d);
         await Promise.all([...d.images].map(i => i.decode().catch(() => {})));
         await d.fonts.ready;
         
@@ -573,6 +574,7 @@
             if (n.nodeType === 1) {
               walk(n);
             } else if (n.nodeType === 3 && n.textContent.trim()) {
+              if (pdfCompatible) { ActasPDFCompat.collect(d, n, s, nodes, lines); continue; }
               const range = d.createRange();
               const str = n.textContent;
               let group = null;
@@ -662,7 +664,7 @@
               const m = ctx.measureText(n.text);
               const ascent = m.fontBoundingBoxAscent ?? m.actualBoundingBoxAscent ?? parseFloat(s.fontSize) * .8;
               const descent = m.fontBoundingBoxDescent ?? m.actualBoundingBoxDescent ?? parseFloat(s.fontSize) * .2;
-              const base = n.y + (n.h - (ascent + descent)) / 2 + ascent;
+              const base = pdfCompatible ? ActasPDFCompat.baseline(ctx, n) : (n.y + (n.h - (ascent + descent)) / 2 + ascent);
               ctx.fillText(n.text, n.x, base);
               if (s.textDecorationLine.includes('underline') || s.textDecorationLine === 'none' && false) {
                 ctx.strokeStyle = s.color;
