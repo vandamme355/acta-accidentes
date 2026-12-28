@@ -11,7 +11,8 @@ const CIVIL=['Soltero(a)','Casado(a)','Conviviente civil','Separado(a)','Divorci
 const STUDIES=['Sin estudios','Básica incompleta','Básica completa','Media incompleta','Media completa','Técnica','Superior incompleta','Superior completa','Otro','No informa'];
 const clean=(v,max=250)=>typeof v==='string'?v.trim().slice(0,max):'';
 function unit(v){v=v||{};return {prefectura:clean(v.prefectura,160),unidad:clean(v.unidad,160),comuna:clean(v.comuna,100)}}
-function normalize(v){v=v||{};const p={};for(const k of PERSONAL)p[k]=clean(v.personal&&v.personal[k]);if(p.nacimiento&&!/^\d{4}-\d{2}-\d{2}$/.test(p.nacimiento))p.nacimiento='';return {version:1,institution:unit(v.institution),personal:p}}
+function validSignature(v){return typeof v==="string"&&v.length<=500000&&/^data:image\/png;base64,iVBORw0KGgo[A-Za-z0-9+/=]+$/.test(v)?v:""}
+function normalize(v){v=v||{};const p={};for(const k of PERSONAL)p[k]=clean(v.personal&&v.personal[k]);if(p.nacimiento&&!/^\d{4}-\d{2}-\d{2}$/.test(p.nacimiento))p.nacimiento='';return {version:1,institution:unit(v.institution),personal:p,signature:p.nombre&&p.grado?validSignature(v.signature):""}}
 function load(){try{let v=JSON.parse(localStorage.getItem(KEY)||'null');return v&&v.version===1?normalize(v):null}catch(e){return null}}
 function oldLocal(){try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i)||'';if(/^(acta-|actas\.pdf\.renderMode\.v59)/.test(k))return true}}catch(e){}return false}
 let profile=load();
@@ -40,5 +41,32 @@ const ready=(async()=>{
  renderHeader();return get()
 })();
 document.addEventListener('DOMContentLoaded',renderHeader);
-window.ActasConfig={KEY,LEGACY,PERSONAL,RANKS,SEX,CIVIL,STUDIES,normalize,get,save:persist,age,person,institution,newDocument,setDocumentInstitution,headerLines,renderHeader,configured,fill,ready};
+// Automatic signatures are scoped to one role, and removed if identity is changed.
+function signatureBinding(canvas,owner,profileOwner,clearHistory){
+ let tracked=null, fingerprint='';
+ const key=v=>JSON.stringify(v.map(x=>String(x||'').trim()));
+ function check(){
+  if(!tracked)return;
+  if(canvas.toDataURL()!==fingerprint){tracked=null;fingerprint='';return;}
+  if(key(owner())!==tracked){canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);if(clearHistory)clearHistory();tracked=null;fingerprint='';}
+ }
+ function metadata(){check();return tracked?{owner:tracked}:null}
+ function restore(meta){tracked=meta&&typeof meta.owner==='string'&&meta.owner.length<=2000?meta.owner:null;fingerprint=tracked?canvas.toDataURL():'';check()}
+ async function apply(){
+  const p=person(),src=profile.signature,expected=key(profileOwner(p));
+  if(!src||!p.nombre||!p.grado||key(owner())!==expected)return false;
+  const ctx=canvas.getContext('2d'),pixels=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+  for(let i=3;i<pixels.length;i+=4)if(pixels[i])return false;
+  const before=canvas.toDataURL();
+  try{
+   const im=new Image();im.src=src;await im.decode();
+   if(!im.naturalWidth||!im.naturalHeight||im.naturalWidth>1800||im.naturalHeight>600||key(owner())!==expected||canvas.toDataURL()!==before)return false;
+   const scale=Math.min(canvas.width/im.naturalWidth,canvas.height/im.naturalHeight),w=im.naturalWidth*scale,h=im.naturalHeight*scale;
+   ctx.drawImage(im,(canvas.width-w)/2,(canvas.height-h)/2,w,h);
+   tracked=expected;fingerprint=canvas.toDataURL();if(clearHistory)clearHistory();return true;
+  }catch(e){return false}
+ }
+ return {apply,metadata,restore,check};
+}
+window.ActasConfig={signatureBinding,validSignature,KEY,LEGACY,PERSONAL,RANKS,SEX,CIVIL,STUDIES,normalize,get,save:persist,age,person,institution,newDocument,setDocumentInstitution,headerLines,renderHeader,configured,fill,ready};
 })();

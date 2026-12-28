@@ -357,8 +357,9 @@
     const KEY = 'acta-entrada-registro-draft-v1';
     let restoring = false;
     
-    function data() {
-      return {
+    const autoSig=ActasConfig.signatureBinding(canvases['firma_funcionario'],()=>[fields['grado'].e.value,fields['nombre'].e.value],p=>[p.grado,p.nombre],()=>{hist['firma_funcionario']=[];});
+function data() {
+      return {autoSignature:autoSig.metadata(),
         type: 'entrada-registro-incautacion',
         version: 1,institution:ActasConfig.institution(),
         speciesCount, officerCount,
@@ -408,7 +409,7 @@
       } finally {
         restoring = false;
       }
-      persist();
+      autoSig.restore(d.autoSignature);persist();
     }
     
     function saveFile() {
@@ -435,7 +436,7 @@
           type: 'entrada-registro-incautacion',
           version: 1,institution:ActasConfig.get().institution,
           values: defaults()
-        });
+        });await autoSig.apply();persist();
       }
     }
     
@@ -462,14 +463,14 @@
           $('status').textContent = 'No se pudo recuperar el borrador.';
         });
       } else {
-        ActasConfig.ready.then(()=>{if(!localStorage.getItem(KEY)){setDefaults();ActasConfig.renderHeader();}}).catch(()=>{});
+        ActasConfig.ready.then(async()=>{if(!localStorage.getItem(KEY)){setDefaults();ActasConfig.renderHeader();if(await autoSig.apply())persist();}}).catch(()=>{});
         $('status').textContent = 'Guardado automático activo';
       }
     } catch (e) {
       $('status').textContent = 'Almacenamiento local no disponible';
     }
     
-    function preparePrint(){
+    function preparePrint(){autoSig.check();
       let host=$('acta-print');if(!host){host=el('div');host.id='acta-print';document.body.append(host)}host.replaceChildren();const sheet=el('article','acta-sheet');host.append(sheet);
       const val=id=>{const e=fields[id].e;return e.type==='date'&&e.value?e.value.split('-').reverse().join('/'):e.value};
       const inst=el('div','ap-inst');ActasConfig.headerLines().forEach(t=>inst.append(el('div','',t)));sheet.append(inst,el('div','ap-title','ACTA Y CERTIFICACIÓN DE ENTRADA Y REGISTRO EN LUGAR CERRADO E INCAUTACIÓN (ART. 205, 206, 211, 212 y 217 del CPP). (3)'));
