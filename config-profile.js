@@ -2,6 +2,34 @@
 (function(){
 'use strict';
 const KEY='actas.config.v60';
+// Solo los borradores activos de las ocho actas, no la configuración ni las preferencias PDF.
+const DRAFT_KEYS = ['acta-accidentes-draft-v18','acta-victima-draft-v1','acta-minuta-entrega-v1','acta-salud-draft-v1','acta-especies-draft-v1','acta-personal-carabineros-draft-v1','acta-fuerza-cosas-draft-v1','acta-entrada-registro-draft-v1'];
+const DRAFT_RESET_KEY = 'actas.drafts.reset';
+function draftEpoch(){try{return localStorage.getItem(DRAFT_RESET_KEY)||''}catch(e){return ''}}
+const openedDraftEpoch=draftEpoch();
+const isActPage=/^(accidentes|victima|minuta|salud|especies|personal|fuerza|entrada)\.html$/.test(location.pathname.split('/').pop());
+let refreshingDraft=false;
+function refreshStaleDraft(){
+ if(!isActPage||openedDraftEpoch===draftEpoch()||refreshingDraft)return;
+ refreshingDraft=true;
+ location.reload();
+}
+// Evita recuperar los datos de una pantalla antigua al volver atrás o reactivar una pestaña.
+if(isActPage){
+ window.addEventListener('storage',e=>{if(e.key===DRAFT_RESET_KEY)refreshStaleDraft()});
+ window.addEventListener('pageshow',refreshStaleDraft);
+ window.addEventListener('focus',refreshStaleDraft);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshStaleDraft()});
+ window.addEventListener('pagehide',e=>{if(openedDraftEpoch!==draftEpoch())e.stopImmediatePropagation()},true);
+}
+function clearDrafts(){
+ let count=0;
+ for(const key of DRAFT_KEYS){
+  if(localStorage.getItem(key)!==null){localStorage.removeItem(key);count++}
+ }
+ localStorage.setItem(DRAFT_RESET_KEY,Date.now()+'-'+Math.random().toString(36).slice(2));
+ return count;
+}
 const LEGACY={prefectura:'PREFECTURA ACONCAGUA NRO. 7',unidad:'2DA COM SAN FELIPE',comuna:'San Felipe'};
 const EMPTY={prefectura:'',unidad:'',comuna:''};
 const PERSONAL=['grado','nombre','rut','codigo','nacimiento','sexo','nacionalidad','civil','estudios','profesion','fono','celular','email','dom_part','dom_com'];
@@ -96,5 +124,5 @@ function draftRole(mapping,fields,binding,canvas){
  }
  return {restore,metadata,apply};
 }
-window.ActasConfig={draftRole,signatureBinding,validSignature,KEY,LEGACY,PERSONAL,RANKS,SEX,CIVIL,STUDIES,normalize,get,save:persist,age,person,institution,newDocument,setDocumentInstitution,headerLines,renderHeader,configured,fill,ready};
+window.ActasConfig={clearDrafts,draftRole,signatureBinding,validSignature,KEY,LEGACY,PERSONAL,RANKS,SEX,CIVIL,STUDIES,normalize,get,save:persist,age,person,institution,newDocument,setDocumentInstitution,headerLines,renderHeader,configured,fill,ready};
 })();
