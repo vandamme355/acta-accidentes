@@ -170,6 +170,7 @@
 .fc-sign-heading {margin-bottom:1mm}
 .fc-sign-value {min-height:15mm;border-bottom:1px solid #222;display:flex;align-items:flex-end;justify-content:center;overflow-wrap:anywhere;white-space:pre-wrap}
 .fc-sign-value img {width:100%;height:14mm;object-fit:contain}
+.fc-section.fc-witness {break-inside:avoid}
 </style>
 <script src="pdf-compat.js"></script><script src="config-profile.js"></script></head>
 <body>
@@ -189,6 +190,11 @@
     <section class="panel"><h2>Características del lugar</h2><p class="hint">(señale con una X la opción que corresponda e ingrese los datos que se solicitan):</p><h3>Se trata de un INMUEBLE con las siguientes características:</h3><div class="grid" id="inmueble"></div></section>
     <section class="panel"><h2>Si trata de un VEHÍCULO con las siguientes características</h2><p class="hint">(señale con una X la opción que corresponda e indique los datos que se solicitan):</p><div class="grid" id="vehiculo"></div></section>
     <section class="panel sign-panel"><h2>Funcionario policial a cargo de la diligencia:</h2><div class="grid" id="officer"></div><div id="signatures"></div></section>
+    <section class="panel sign-panel">
+      <h2>Testigo</h2>
+      <div class="grid witness-fields" id="witness"></div>
+      <div class="witness-signature" id="witness-signature"></div>
+    </section>
     <section class="panel no-print">
       <h2>Finalizar acta</h2>
       <div class="acta-toolbar end-actions-grid"><a class="btn secondary toolbar-home" href="index.html">← Inicio</a><div class="toolbar-commands"><button type="button" onclick="saveFile()">Guardar</button><button type="button" class="secondary" onclick="document.getElementById('load').click()">Abrir</button><button type="button" onclick="printActa()">Imprimir</button><button type="button" onclick="shareActa()">Compartir</button><button type="button" class="secondary" onclick="resetAll()">Nuevo</button></div></div>
@@ -253,6 +259,8 @@
     field('vehiculo','descripcion_vehiculo','Descripción de los signos de fuerza en caso de haberlos:','area',[],'wide');
     field('officer','grado','Grado','select',GRADOS);
     field('officer','nombre','Nombre y Apellido','text',[],'two');
+    field('witness','testigo_grado','Grado (si corresponde)','select',GRADOS);
+    field('witness','testigo_nombre','Nombre y apellidos');
     // Both sections remain available and are always printed, including blank fields.
     function sync() {}
 
@@ -336,6 +344,7 @@
     }
     
     signature('firma_funcionario', 'Firma del funcionario policial');
+    signature('firma_testigo', 'Firma del testigo', 'witness-signature');
 
     function defaults() {
       const now = new Date();
@@ -498,6 +507,15 @@ function data() {
       line(vehiculo,'Descripción de los signos de fuerza en caso de haberlos:','descripcion_vehiculo',12);
       const officer=section();title(officer,'FUNCIONARIO POLICIAL A CARGO DE LA DILIGENCIA:');
       const r=el('div','ap-signatures fc-signatures');for(const [label,id] of [['Grado','grado'],['Nombre y Apellido','nombre'],['Firma','firma_funcionario']]){const cell=el('div','ap-sign fc-sign');cell.append(el('div','fc-sign-heading',label));const v=el('div','fc-sign-value');if(id==='firma_funcionario'){const im=el('img');im.src=canvases[id].toDataURL();im.alt='';v.append(im);}else v.textContent=val(id);cell.append(v);r.append(cell);} officer.append(r);
+      const witness=section();witness.classList.add('fc-witness');title(witness,'TESTIGO:');
+      const wr=el('div','ap-signatures fc-signatures');
+      for(const [label,id] of [['Grado','testigo_grado'],['Nombre y apellidos','testigo_nombre'],['Firma','firma_testigo']]){
+        const cell=el('div','ap-sign fc-sign');cell.append(el('div','fc-sign-heading',label));
+        const v=el('div','fc-sign-value');
+        if(id==='firma_testigo'){const im=el('img');im.src=canvases[id].toDataURL();im.alt='';v.append(im);}else v.textContent=val(id);
+        cell.append(v);wr.append(cell);
+      }
+      witness.append(wr);
       return sheet;
     }
 
