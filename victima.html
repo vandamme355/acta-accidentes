@@ -89,6 +89,10 @@
     .ap-row { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); break-inside: avoid; }
     .ap-cell { border-right: 1px solid #222; border-bottom: 1px solid #222; padding: 3px 5px; min-width: 0; min-height: 22px; overflow-wrap: anywhere; white-space: pre-wrap; display: flex; align-items: center; }
     .ap-caption { font-weight: bold; font-size: 7.6pt; line-height: 1.1; white-space: nowrap; }
+    /* V80: mantener el texto de cada celda dentro de sus propios bordes. */
+    .acta-sheet { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+    .ap-cell-text { display: block; width: 100%; min-width: 0; max-width: 100%; overflow-wrap: break-word; overflow-wrap: anywhere; word-wrap: break-word; }
+    .ap-cell.ap-caption, .ap-cell.ap-caption .ap-cell-text { white-space: normal; }
     .ap-value { font-size: 9pt; font-weight: normal; line-height: 1.2; }
     .ap-heading { font-weight: bold; font-size: 9pt; background: #f2f2f2; justify-content: flex-start; }
     .ap-choice { font-size: 9pt; white-space: normal; justify-content: center; }
@@ -547,7 +551,7 @@ function data() {
           const c = el('div', 'ap-cell ' + kind);
           c.style.gridColumn = 'span ' + span;
           if (typeof content === 'string') {
-            c.textContent = content;
+            c.append(el('span', 'ap-cell-text', content));
           } else {
             c.append(content);
           }
@@ -591,15 +595,15 @@ function data() {
       ]);
       
       row([
-        L(3, 'DIRECCIÓN OCURRENCIA DEL HECHO:'),
-        V(5, 'direccion_hecho'),
+        L(4, 'DIRECCIÓN OCURRENCIA DEL HECHO:'),
+        V(4, 'direccion_hecho'),
         L(2, 'COMUNA:'),
         V(2, 'comuna_hecho')
       ]);
       
       H('DATOS DEL DENUNCIANTE:');
       
-      row([L(2, 'NOMBRE DEL DENUNCIANTE:'), V(10, 'nombre')]);
+      row([L(4, 'NOMBRE DEL DENUNCIANTE:'), V(8, 'nombre')]);
       row([
         L(2, 'R.U.T. / PASAPORTE:'),
         V(3, 'rut'),
@@ -799,7 +803,17 @@ function data() {
             if (n.nodeType === 1) {
               walk(n);
             } else if (n.nodeType === 3 && n.textContent.trim()) {
-              if (pdfCompatible) { ActasPDFCompat.collect(d, n, s, nodes, lines); continue; }
+              const cell = e.closest('.ap-cell');
+              const firstText = nodes.length;
+              const boundRuns = () => {
+                if (!cell) return;
+                const box = rect(cell), cs = win.getComputedStyle(cell);
+                const right = box.right - (parseFloat(cs.paddingRight) || 0) - (parseFloat(cs.borderRightWidth) || 0);
+                for (let k = firstText; k < nodes.length; k++) {
+                  if (nodes[k].kind === 'text') nodes[k].cellRight = right;
+                }
+              };
+              if (pdfCompatible) { ActasPDFCompat.collect(d, n, s, nodes, lines); boundRuns(); continue; }
               const range = d.createRange();
               const str = n.textContent;
               let group = null;
@@ -823,6 +837,7 @@ function data() {
                 nodes.push(group);
                 lines.push([group.y, group.y + group.h]);
               }
+              boundRuns();
             }
           }
         }
@@ -890,7 +905,11 @@ function data() {
               const ascent = m.fontBoundingBoxAscent ?? m.actualBoundingBoxAscent ?? parseFloat(s.fontSize) * .8;
               const descent = m.fontBoundingBoxDescent ?? m.actualBoundingBoxDescent ?? parseFloat(s.fontSize) * .2;
               const base = pdfCompatible ? ActasPDFCompat.baseline(ctx, n) : (n.y + (n.h - (ascent + descent)) / 2 + ascent);
-              ctx.fillText(n.text, n.x, base);
+              const available = n.cellRight === undefined ? Infinity : n.cellRight - n.x;
+              if (available > 0) {
+                if (m.width > available) ctx.fillText(n.text, n.x, base, available);
+                else ctx.fillText(n.text, n.x, base);
+              }
               if (s.textDecorationLine.includes('underline') || s.textDecorationLine === 'none' && false) {
                 ctx.strokeStyle = s.color;
                 ctx.lineWidth = .6;
@@ -1083,3 +1102,4 @@ function data() {
   </script>
 </body>
 </html>
+
