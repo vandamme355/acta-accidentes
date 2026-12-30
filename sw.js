@@ -1,4 +1,4 @@
-const CACHE = 'actas-v30-shell-50';
+const CACHE = 'actas-v30-shell-51';
 const CORE = ['index.html','accidentes.html','fotografico.html','victima.html','minuta.html','salud.html','especies.html','personal.html','fuerza.html','entrada.html','manifest.webmanifest','pdf-compat.js','config-profile.js','configuracion.html'];
 const OPTIONAL = ['icon-180.png','icon-192.png','icon-512.png','icon-maskable.png'];
 const FILES = CORE.concat(OPTIONAL);
@@ -62,3 +62,4 @@ self.addEventListener('fetch',event=>{
     return r.mode==='navigate'?recovery():new Response('',{status:503});
   })());
 });
+
