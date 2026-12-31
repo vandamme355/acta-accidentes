@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#103f35"><link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png"><title>Acta de información de derechos del detenido</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f3;color:#172b25;font:15px system-ui,sans-serif}header{background:#103f35;color:white;padding:24px 20px}.institution{display:table;max-width:100%;text-align:center;font-weight:700;line-height:1.4}h1{font-size:24px;margin:14px 0 0}main{max-width:1180px;margin:20px auto;padding:0 15px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}section.panel{background:white;border:1px solid #d5dfda;border-radius:12px;padding:20px;min-width:0}h2{font-size:18px;color:#154b3c;margin:0 0 12px}h3{font-size:16px;margin:0 0 12px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.fieldbox{display:flex;flex-direction:column;gap:6px;min-width:0}.fieldbox>label{font-weight:600;font-size:13px}.wide{grid-column:1/-1}.two{grid-column:span 2}input,textarea,select{display:block;font:inherit;color:inherit;width:100%;max-width:100%;min-width:0;min-height:44px;border:1px solid #b9c9c2;border-radius:7px;padding:10px;background:white}button,.btn{font:inherit;border:0;background:#155748;color:white;padding:10px 12px;border-radius:8px;cursor:pointer;text-decoration:none;text-align:center;min-height:44px}.secondary{background:#e6eeea;color:#193e33}button:disabled{opacity:.5;cursor:default}.toolbar{display:flex;flex-wrap:wrap;padding:8px;background:white;border-bottom:1px solid #ccd8d2}.toolbar.top{position:sticky;top:0;z-index:5}.toolbar>a,.toolbar>button{flex:1 1 calc(16.66% - 8px);margin:4px;display:flex;align-items:center;justify-content:center;min-width:0}.repeat-card{border:1px solid #ccd8d2;border-radius:8px;padding:14px;margin:12px 0;min-width:0}.repeat-card .grid{min-width:0}.count{display:flex;flex-wrap:wrap;align-items:flex-end;margin-bottom:8px}.count .fieldbox{flex:1 1 160px;max-width:240px;margin:0 10px 8px 0}.count button{margin-bottom:8px}.drawing{border:1px solid #aabcb4;border-radius:6px;overflow:hidden;background:white;max-width:480px}.drawing canvas{display:block;width:100%;height:auto;touch-action:none}.signature{margin-top:14px}.tools{display:flex;flex-wrap:wrap;margin-top:8px}.tools button{margin:0 8px 8px 0}.hint,#status,#import-status{font-size:13px;color:#52665e;line-height:1.45}.legal{font-size:14px;line-height:1.5}.legal p{margin:8px 0}.legal ol{padding-left:24px;margin:12px 0}.legal li{margin:3px 0}.import{margin-bottom:16px}.import button{width:100%}#status{margin:10px 16px}#modal[hidden],[hidden]{display:none!important}#modal{position:fixed;top:0;right:0;bottom:0;left:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.48);z-index:20;padding:16px}#modal section{width:100%;max-width:500px;max-height:100%;overflow:auto}#print-pages{display:none}
+@media(max-width:650px){.grid{grid-template-columns:minmax(0,1fr)}.grid>.fieldbox{grid-column:1/-1}.toolbar>a,.toolbar>button{flex-basis:calc(33.33% - 8px);padding:8px 3px}.toolbar.top{position:static}section.panel{padding:15px}.repeat-card{padding:12px}input,select,textarea{font-size:16px}}@media(max-width:300px){.toolbar>a,.toolbar>button{flex-basis:calc(50% - 8px)}}
+@page{size:A4;margin:12mm}
+@media print{body{background:white}body>header,body>.toolbar,body>main,#status,#modal{display:none!important}#print-pages,#print-pages[hidden]{display:block!important}#print-pages img{width:186mm;height:272.8mm;display:block;page-break-after:always;break-after:page}#print-pages img:last-child{page-break-after:auto;break-after:auto}}
+</style><script src="config-profile.js"></script></head>
+<body><header><div class="institution" data-institution-header>CARABINEROS DE CHILE<br>PREFECTURA ACONCAGUA NRO. 7<br>2DA COM SAN FELIPE</div><h1>Acta de información de derechos del detenido y apercibimiento del artículo 26 del CPP. (2)</h1></header>
+<nav class="toolbar top" aria-label="Acciones"><a class="btn secondary" href="index.html">← Inicio</a><button data-action="save" type="button">Guardar</button><button data-action="open" type="button" class="secondary">Abrir</button><button data-action="print" type="button">Imprimir</button><button data-action="share" type="button">Compartir</button><button data-action="new" type="button" class="secondary">Nuevo</button></nav>
+<p id="status" role="status">Abriendo borrador local…</p>
+<main>
+<section class="panel"><h2>Datos de la diligencia</h2><div class="import"><button id="fill-minuta" type="button" disabled>Rellenar datos</button><p class="hint">Copia la fecha y hora de detención, comuna y todos los datos de los detenidos de la minuta guardada en este dispositivo. Revisa los datos antes de firmar.</p><p id="import-status" role="status" aria-live="polite"></p></div>
+<div id="general" class="grid"></div><input id="load" type="file" accept=".json,application/json" hidden></section>
+<section class="panel"><h2>Información de derechos y apercibimiento</h2><div id="legal-preview" class="legal"></div></section>
+<section class="panel"><h2>Datos del (los) detenido(s)</h2><div class="count"><div class="fieldbox"><label for="detainee-count">Cantidad de detenidos</label><input id="detainee-count" type="number" min="1" step="1" value="1" inputmode="numeric"></div><button id="apply-count" type="button">Aplicar cantidad</button></div><div id="detenidos"></div></section>
+<section class="panel"><h2>Funcionario que realizó la diligencia</h2><p class="hint">El primer funcionario se completa desde Configuración y puede editarse. Las otras dos filas quedan disponibles para otros funcionarios.</p><div id="funcionarios"></div><button id="add-officer" type="button" class="secondary">Agregar funcionario</button></section>
+<section class="panel"><h2>Finalizar acta</h2><nav class="toolbar" aria-label="Acciones al finalizar"><a class="btn secondary" href="index.html">← Inicio</a><button data-action="save" type="button">Guardar</button><button data-action="open" type="button" class="secondary">Abrir</button><button data-action="print" type="button">Imprimir</button><button data-action="share" type="button">Compartir</button><button data-action="new" type="button" class="secondary">Nuevo</button></nav></section>
+</main><div id="modal" hidden><section class="panel" role="dialog" aria-modal="true" aria-labelledby="modal-title"><h2 id="modal-title"></h2><p id="modal-status" role="status"></p><div id="modal-buttons" class="tools"></div></section></div><div id="print-pages" hidden></div>
+<script>
+'use strict';
+const KEY='acta-derechos-detenido-v1',MINUTA='acta-minuta-entrega-v1',EPOCH='actas.drafts.reset';
+const TITLE='ACTA DE INFORMACION DERECHOS DEL DETENIDO';
+const SUBTITLE='Y APERCIBIMIENTO DEL ARTICULO 26 DEL CPP. (2)';
+const RIGHTS=[
+'Su derecho a que se le informe de manera específica y clara el motivo de la detención y los hechos que se le imputaren y los derechos que le otorga la constitución y las leyes.',
+'Su derecho a ser asistido por un abogado desde los actos iniciales de la investigación.',
+'Su derecho a guardar silencio, el ejercicio de este derecho no le ocasionará ninguna consecuencia adversa; sin embargo, si renuncia a él, todo lo que manifieste, podrá ser usado en su contra.',
+'Su derecho a entrevistarse privadamente con su abogado.',
+'Su derecho a tener, a sus expensas, las comodidades y ocupaciones compatibles con la seguridad del recinto en que se encuentra.',
+'SOLO DETENIDOS EXTRANJEROS: Tomar contacto en forma telefónica con el consulado de su país (Artículo 36 Nº 1 y 2 de la Convención de Viena)'
+];
+const WARNING='Asimismo, el(los) detenido(s), que se indican, de conformidad con el Artículo 26 del Código Procesal Penal, fue(fueron) apercibido(s) a indicar un domicilio dentro de los límites urbanos de la ciudad en que funciona el Tribunal y en el cual pueda(n) practicárseles las notificaciones posteriores, obligándose a comunicar cualquier cambio del mismo, bajo el apercibimiento de que si omitiera señalar el domicilio o este fuere inexacto será notificado de las resoluciones que se dicten mediante el estado diario.';
+const MONTHS=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const GENERAL=[['fecha','Fecha de detención','date'],['hora','Hora de detención','time'],['comuna','Comuna']];
+const PERSONS=[['nombre','Nombre y apellidos','text','two'],['edad','Edad','number'],['rut','R.U.T. / Pasaporte'],['nacimiento','Fecha nacimiento','date'],['sexo','Sexo'],['nacionalidad','Nacionalidad'],['fono','Fono fijo','tel'],['celular','Celular','tel'],['dom_part','Domicilio particular','text','wide'],['dom_com','Domicilio comercial','text','wide'],['email','E-mail','email'],['civil','Estado civil'],['estudios','Nivel estudios'],['profesion','Profesión'],['dom_notif','Domicilio indicado para notificaciones (art. 26)','text','wide']];
+const OFFICERS=[['grado','Grado','rank'],['nombre','Nombre y apellidos','text','two']];
+const $=id=>document.getElementById(id);
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
+const epoch=()=>{try{return localStorage.getItem(EPOCH)||''}catch(e){return null}};
+const openedEpoch=epoch();let serial=0,ready=false,busy=false,restoring=false,people=[],officers=[],generalFields={},printURLs=[],timer;
+function status(t){$('status').textContent=t;}
+function syncButtons(){document.querySelectorAll('[data-action],#fill-minuta,#apply-count,#add-officer').forEach(b=>b.disabled=!ready||busy);$('detainee-count').disabled=!ready||busy;}
+function localDate(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function str(v){return typeof v==='string'||typeof v==='number'?String(v):'';}
+function pick(obj,defs){const out={};defs.forEach(d=>out[d[0]]=str(obj&&obj[d[0]]));return out;}
+function intro(v){const d=/^\d{4}-\d{2}-\d{2}$/.test(v.fecha||'')?v.fecha.split('-'):null;return 'En '+(v.comuna||'____________')+' a '+(d?Number(d[2]):'____')+' días del mes de '+(d?MONTHS[Number(d[1])-1]||'__________':'__________')+' del año '+(d?d[0]:'_____')+', siendo las '+(v.hora||'__________')+' horas, el funcionario que suscribe, declara que se le(s) ha dado a conocer el motivo de su detención y los derechos contemplados en los artículos 93, letras a), b) y g) y 94, letras f) y g), en concordancia con el artículo 135, todos del Código Procesal Penal. Esto es:';}
+function drawLegal(){const root=$('legal-preview');root.textContent='';root.appendChild(el('p','',intro(read(generalFields))));const ol=el('ol');RIGHTS.forEach((t,i)=>{const li=el('li');if(i===0){const phrase='el motivo de la detención',pos=t.indexOf(phrase),strong=el('strong','',phrase);strong.style.textDecoration='underline';li.append(document.createTextNode(t.slice(0,pos)),strong,document.createTextNode(t.slice(pos+phrase.length)));}else li.textContent=t;ol.appendChild(li)});root.append(ol,el('p','',WARNING));}
+function makeFields(host,defs,values){const fields={};defs.forEach(([key,label,type='text',cls=''])=>{const box=el('div','fieldbox '+cls),l=el('label','',label),e=el(type==='rank'?'select':'input');e.id='derechos-campo-'+(++serial);l.htmlFor=e.id;if(type==='rank'){e.add(new Option('Seleccione grado…',''));ActasConfig.RANKS.forEach(r=>e.add(new Option(r,r)));const v=str(values&&values[key]);if(v&&!ActasConfig.RANKS.includes(v))e.add(new Option(v,v));}else{e.type=type;if(type==='number'){e.min=0;e.step=1;}}e.dataset.field=key;e.value=str(values&&values[key]);fields[key]=e;box.append(l,e);host.appendChild(box);});return fields;}
+function read(fields){const r={};Object.keys(fields).forEach(k=>r[k]=fields[k].value);return r;}
+function signature(host,label){const box=el('div','signature fieldbox'),l=el('label','',label),wrap=el('div','drawing'),c=el('canvas'),tools=el('div','tools'),undo=el('button','secondary','Deshacer'),clear=el('button','secondary','Limpiar');c.width=900;c.height=240;c.setAttribute('aria-label',label);c.id='derechos-firma-'+(++serial);l.htmlFor=c.id;wrap.appendChild(c);tools.append(undo,clear);box.append(l,wrap,tools);host.appendChild(box);const ctx=c.getContext('2d');let history=[],drawing=false,pointer=null;
+ function point(e){const r=c.getBoundingClientRect();return [(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]}
+ function snap(){history.push(ctx.getImageData(0,0,c.width,c.height));if(history.length>15)history.shift();}
+ function start(e){e.preventDefault();if(drawing||busy)return;drawing=true;pointer=e.pointerId;try{c.setPointerCapture(pointer)}catch(_){}snap();const p=point(e);ctx.lineWidth=3;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#111';ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(p[0]+.1,p[1]+.1);ctx.stroke();}
+ function move(e){if(!drawing||e.pointerId!==pointer)return;e.preventDefault();const p=point(e);ctx.lineTo(p[0],p[1]);ctx.stroke();}
+ function end(e){if(!drawing||e.pointerId!==pointer)return;drawing=false;pointer=null;persist();}
+ c.addEventListener('pointerdown',start);c.addEventListener('pointermove',move);c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
+ // Compatibilidad para navegadores sin PointerEvent.
+ if(!window.PointerEvent){const touch=(ev,t)=>({pointerId:1,clientX:t.clientX,clientY:t.clientY,preventDefault:()=>ev.preventDefault()});c.addEventListener('touchstart',e=>{if(e.changedTouches[0])start(touch(e,e.changedTouches[0]))},{passive:false});c.addEventListener('touchmove',e=>{if(e.changedTouches[0])move(touch(e,e.changedTouches[0]))},{passive:false});c.addEventListener('touchend',e=>end({pointerId:1}));c.addEventListener('touchcancel',e=>end({pointerId:1}));}
+ const hasInk=()=>{const p=ctx.getImageData(0,0,c.width,c.height).data;for(let i=3;i<p.length;i+=4)if(p[i])return true;return false;};
+ const clearInk=()=>{ctx.clearRect(0,0,c.width,c.height);history=[]};
+ undo.type=clear.type='button';undo.onclick=()=>{if(history.length){ctx.putImageData(history.pop(),0,0);persist();}};clear.onclick=()=>{clearInk();persist();};
+ return {canvas:c,hasInk,clearInk,clearHistory:()=>{history=[]}};
+}
+function renumber(){people.forEach((r,i)=>r.heading.textContent='Detenido '+(i+1));officers.forEach((r,i)=>r.heading.textContent=i===0?'Funcionario 1 · a cargo de la diligencia':'Funcionario '+(i+1));$('detainee-count').value=people.length;}
+function addCard(kind,values,src){const isPerson=kind==='detenidos',list=isPerson?people:officers,card=el('div','repeat-card'),heading=el('h3'),g=el('div','grid');card.append(heading,g);const fields=makeFields(g,isPerson?PERSONS:OFFICERS,values||{}),sig=signature(card,isPerson?'Firma del detenido':'Firma del funcionario');const r={card,heading,fields,sig,binding:null};if(!isPerson&&list.length===0)r.binding=ActasConfig.signatureBinding(sig.canvas,()=>[fields.grado.value,fields.nombre.value],p=>[p.grado,p.nombre],sig.clearHistory);list.push(r);$(kind).appendChild(card);
+ const identity=isPerson?['nombre','rut']:['grado','nombre'];identity.forEach(k=>fields[k].addEventListener('input',()=>{if(r.binding)r.binding.check();if(sig.hasInk()){sig.clearInk();status('Se limpió la firma al modificar la identidad.')}}));
+ if(!isPerson&&list.length>3){const del=el('button','secondary','Eliminar funcionario');del.type='button';del.onclick=()=>{if(busy)return;const i=list.indexOf(r);if(i<3||!confirm('¿Eliminar este funcionario y su firma?'))return;list.splice(i,1);card.remove();renumber();persist();};card.appendChild(del);}
+ renumber();return r;
+}
+function setCount(){if(!ready||busy)return;const n=Number($('detainee-count').value);if(!Number.isSafeInteger(n)||n<1){alert('Ingrese una cantidad entera mayor o igual a 1.');renumber();return;}if(n<people.length&&people.slice(n).some(r=>Object.values(read(r.fields)).some(Boolean)||r.sig.hasInk())&&!confirm('Se eliminarán los datos y firmas de los últimos '+(people.length-n)+' detenidos. ¿Continuar?')){renumber();return;}while(people.length>n)people.pop().card.remove();while(people.length<n)addCard('detenidos',{});renumber();persist();}
+function snapshot(){if(officers[0]&&officers[0].binding)officers[0].binding.check();const pack=r=>({values:read(r.fields),signature:r.sig.hasInk()?r.sig.canvas.toDataURL():''});return {type:'acta-derechos-detenido',version:1,institution:ActasConfig.institution(),general:read(generalFields),detenidos:people.map(pack),funcionarios:officers.map(pack),autoSignature:officers[0]&&officers[0].binding?officers[0].binding.metadata():null};}
+function persist(){if(!ready||restoring||epoch()!==openedEpoch)return;clearTimeout(timer);try{localStorage.setItem(KEY,JSON.stringify(snapshot()));status('Borrador guardado en este dispositivo.');}catch(e){status('No se pudo guardar localmente. Usa Guardar para conservar una copia.');}}
+function schedule(){clearTimeout(timer);timer=setTimeout(persist,250);}
+function image(src){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>no(Error('No se pudo abrir la imagen de firma.'));im.src=src;});}
+async function restoreSignature(r,src){if(!src)return;if(!ActasConfig.validSignature(src))throw Error('Firma no válida.');const im=await image(src);if(im.naturalWidth>1800||im.naturalHeight>600)throw Error('Firma no válida.');r.sig.canvas.getContext('2d').drawImage(im,0,0,r.sig.canvas.width,r.sig.canvas.height);}
+function validRecord(d){return d&&d.type==='acta-derechos-detenido'&&d.version===1&&Array.isArray(d.detenidos)&&Array.isArray(d.funcionarios)&&d.detenidos.every(r=>r&&typeof r.values==='object'&&(!r.signature||ActasConfig.validSignature(r.signature)))&&d.funcionarios.every(r=>r&&typeof r.values==='object'&&(!r.signature||ActasConfig.validSignature(r.signature)));}
+async function restore(d){if(!validRecord(d))throw Error('Archivo de acta incompatible.');for(const r of d.detenidos.concat(d.funcionarios)){if(r.signature){const im=await image(r.signature);if(im.naturalWidth>1800||im.naturalHeight>600)throw Error('Firma no válida.');}}restoring=true;try{clearPrint();ActasConfig.setDocumentInstitution(d.institution);$('general').textContent='';generalFields=makeFields($('general'),GENERAL,d.general||{});people=[];officers=[];$('detenidos').textContent='';$('funcionarios').textContent='';const work=[];(d.detenidos.length?d.detenidos:[{values:{}}]).forEach(p=>{const r=addCard('detenidos',p.values);work.push(restoreSignature(r,p.signature));});d.funcionarios.forEach(p=>{const r=addCard('funcionarios',p.values);work.push(restoreSignature(r,p.signature));});while(officers.length<3)addCard('funcionarios',{});await Promise.all(work);officers[0].binding.restore(d.autoSignature);drawLegal();renumber();}finally{restoring=false;}}
+function blank(){const p=ActasConfig.person();return {type:'acta-derechos-detenido',version:1,institution:ActasConfig.get().institution,general:{fecha:localDate(),hora:'',comuna:ActasConfig.get().institution.comuna},detenidos:[{values:{}}],funcionarios:[{values:{grado:p.grado,nombre:p.nombre}},{values:{}},{values:{}}]};}
+async function newAct(){await restore(blank());if(officers[0].binding)await officers[0].binding.apply();}
+function minutaPayload(d){if(!d||d.type!=='minuta-entrega-detenido'||d.version!==1||!d.general||!Array.isArray(d.detenidos)||!d.detenidos.length||d.detenidos.some(p=>!p||typeof p!=='object'))throw Error('No hay una minuta válida guardada. Complete primero la minuta de entrega de detenido.');return {general:{fecha:str(d.general.fecha),hora:str(d.general.hora_det),comuna:str(d.general.comuna)},detenidos:d.detenidos.map(p=>Object.assign(pick(p,PERSONS),{dom_notif:''}))};}
+function fillMinuta(){if(!ready||busy)return;try{const payload=minutaPayload(JSON.parse(localStorage.getItem(MINUTA)||'null'));const existing=people.some(r=>Object.values(read(r.fields)).some(Boolean)||r.sig.hasInk());if(!confirm('¿Rellenar con '+payload.detenidos.length+' detenido(s) de la última minuta guardada? Se reemplazarán la fecha, hora, comuna y datos de detenidos'+(existing?', incluidas sus firmas actuales':'')+'. Los funcionarios se conservarán.'))return;Object.keys(payload.general).forEach(k=>generalFields[k].value=payload.general[k]);people=[];$('detenidos').textContent='';payload.detenidos.forEach(p=>addCard('detenidos',p));renumber();drawLegal();clearPrint();persist();$('import-status').textContent='Se copiaron '+payload.detenidos.length+' detenido(s) y los datos de detención de la minuta. Revisa el domicilio de notificaciones y las firmas.';}catch(e){$('import-status').textContent=e.message||'No se pudo leer la minuta.';}}
+function readFile(file,mode){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(r.error||Error('No se pudo leer el archivo.'));if(mode==='text')r.readAsText(file);else r.readAsArrayBuffer(file);});}
+function filename(ext){return 'acta_derechos_detenido_'+localDate()+'.'+ext;}
+function download(blob,name){const u=URL.createObjectURL(blob),a=el('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);}
+function clearPrint(){printURLs.forEach(u=>URL.revokeObjectURL(u));printURLs=[];$('print-pages').textContent='';$('print-pages').hidden=true;}
+$('apply-count').onclick=setCount;$('detainee-count').addEventListener('change',setCount);$('detainee-count').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();setCount();}});$('fill-minuta').onclick=fillMinuta;
+$('add-officer').onclick=()=>{if(!ready||busy)return;addCard('funcionarios',{});persist();};
+document.addEventListener('input',e=>{if(!ready||busy||restoring||!e.target.closest('main')||e.target.id==='detainee-count')return;clearPrint();if(e.target.closest('#general'))drawLegal();schedule();});
+document.addEventListener('change',e=>{if(ready&&!busy&&!restoring&&e.target.closest('main')&&e.target.id!=='load'&&e.target.id!=='detainee-count'){clearPrint();persist();}});
+window.addEventListener('pagehide',persist);document.addEventListener('visibilitychange',()=>{if(document.hidden)persist();});window.addEventListener('afterprint',clearPrint);
+$('load').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||busy)return;busy=true;syncButtons();try{const d=JSON.parse(await readFile(f,'text'));if(!validRecord(d))throw Error('Archivo de acta incompatible.');if(!confirm('¿Reemplazar el acta actual por el archivo seleccionado?'))return;await restore(d);$('import-status').textContent='';persist();}catch(err){alert(err.message);}finally{busy=false;syncButtons();}};
+// A4: el mismo conjunto de páginas se utiliza para impresión y compartir.
+async function makePages(d){
+ const W=703,H=1032,S=2,LEFT=0,RIGHT=W,LINE=17;const pages=[];let c,ctx,y;
+ function font(bold=false,size=13){ctx.font=(bold?'bold ':'')+size+'px Arial, sans-serif';ctx.fillStyle='#111';ctx.textAlign='left';ctx.textBaseline='alphabetic';}
+ function rule(x1,x2,at){ctx.strokeStyle='#222';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(x1,at);ctx.lineTo(x2,at);ctx.stroke();}
+ function start(){c=document.createElement('canvas');c.width=W*S;c.height=H*S;ctx=c.getContext('2d');ctx.scale(S,S);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);y=0;font();}
+ async function finish(){const b=await new Promise((ok,no)=>c.toBlob(v=>v?ok(v):no(Error('No se pudo generar una página.')),'image/jpeg',.95));pages.push({blob:b,bytes:new Uint8Array(await readFile(b,'buffer')),w:c.width,h:c.height});c.width=c.height=1;}
+ async function next(){await finish();start();}
+ async function ensure(h){if(y+h>H-3&&y>0)await next();}
+ function wrap(text,width,bold=false,size=13){font(bold,size);const rows=[];String(text||'').split(/\r?\n/).forEach(p=>{let line='';p.split(/\s+/).forEach(word=>{if(!word)return;const joined=line?line+' '+word:word;if(ctx.measureText(joined).width<=width){line=joined;return;}if(line){rows.push(line);line='';}Array.from(word).forEach(ch=>{if(line&&ctx.measureText(line+ch).width>width){rows.push(line);line='';}line+=ch;});});rows.push(line);});return rows;}
+ async function heading(text,center=false,size=14){const rows=wrap(text,W,true,size);await ensure(rows.length*(size+4));for(const l of rows){font(true,size);const x=center?(W-ctx.measureText(l).width)/2:LEFT;ctx.fillText(l,x,y+size);rule(x,x+ctx.measureText(l).width,y+size+2);y+=size+4;}}
+ async function paragraph(text,opt={}){const size=opt.size||13,indent=opt.indent||0,x=opt.x||0,width=W-x;const rows=wrap(text,width-indent,false,size);for(let i=0;i<rows.length;i++){await ensure(LINE);font(false,size);ctx.fillText(rows[i],x+(i===0?indent:0),y+13);y+=LINE;}y+=opt.after===undefined?4:opt.after;}
+ async function richRight(text,n){
+   // Los números y el énfasis del primer punto se conservan, sin cortar palabras.
+   const phrase='el motivo de la detención',a=n===1?text.indexOf(phrase):-1,segments=a>=0?[{text:text.slice(0,a),em:false},{text:phrase,em:true},{text:text.slice(a+phrase.length),em:false}]:[{text,em:false}];
+   const tokens=[];segments.forEach(seg=>(seg.text.match(/\S+|\s+/g)||[]).forEach(t=>tokens.push({t,em:seg.em})));let lines=[[]],width=0;const limit=W-22;
+   for(const token of tokens){if(/^\s+$/.test(token.t)){if(lines[lines.length-1].length){font(token.em);width+=ctx.measureText(' ').width;lines[lines.length-1].push({t:' ',em:token.em});}continue;}font(token.em);const w=ctx.measureText(token.t).width;if(width+w>limit&&lines[lines.length-1].length){while(lines[lines.length-1].length&&lines[lines.length-1][lines[lines.length-1].length-1].t===' ')lines[lines.length-1].pop();lines.push([]);width=0;}lines[lines.length-1].push(token);width+=w;}
+   for(let i=0;i<lines.length;i++){await ensure(LINE);font();if(i===0)ctx.fillText(n+'.-',0,y+13);let x=22;for(const tok of lines[i]){font(tok.em);const w=ctx.measureText(tok.t).width;ctx.fillText(tok.t,x,y+13);if(tok.em)rule(x,x+w,y+15);x+=w;}y+=LINE;}
+ }
+ function val(v){return str(v)||'________________';}
+ function birth(v){return /^\d{4}-\d{2}-\d{2}$/.test(v||'')?v.split('-').reverse().join('/'):v;}
+ function personLines(p){return [
+ 'Nombre y apellidos: '+val(p.nombre)+'   |   R.U.T. / Pasaporte: '+val(p.rut),
+ 'Fecha nacimiento: '+val(birth(p.nacimiento))+'   |   Edad: '+val(p.edad)+'   |   Sexo: '+val(p.sexo)+'   |   Nacionalidad: '+val(p.nacionalidad),
+ 'Fono fijo: '+val(p.fono)+'   |   Celular: '+val(p.celular)+'   |   E-mail: '+val(p.email),
+ 'Domicilio particular: '+val(p.dom_part),
+ 'Domicilio comercial: '+val(p.dom_com),
+ 'Estado civil: '+val(p.civil)+'   |   Nivel estudios: '+val(p.estudios)+'   |   Profesión: '+val(p.profesion),
+ 'Domicilio indicado para notificaciones (art. 26): '+val(p.dom_notif)
+ ];}
+ async function signatureAt(src,x,top,width,height){if(!src)return;const im=await image(src);const f=Math.min(width/im.naturalWidth,height/im.naturalHeight);const w=im.naturalWidth*f,h=im.naturalHeight*f;ctx.drawImage(im,x+(width-w)/2,top+(height-h)/2,w,h);}
+ async function personBlock(p,i){const groups=personLines(p.values).map(l=>wrap(l,W,false,12.5));const ph=22+groups.reduce((a,g)=>a+g.length*16+2,0)+54;await ensure(Math.min(ph,H-4));font(true,13);ctx.fillText('Detenido '+(i+1)+':',0,y+13);y+=20;
+  for(const g of groups){for(const l of g){await ensure(18);font(false,12.5);ctx.fillText(l,0,y+12);rule(0,W,y+15);y+=16;}y+=2;}
+  await ensure(52);await signatureAt(p.signature,55,y,210,36);font(false,13);ctx.fillText('Firma:',0,y+43);rule(55,265,y+44);y+=52;
+ }
+ async function officerBlock(rows){const columns=[{x:0,w:137},{x:151,w:350},{x:517,w:186}];
+  async function officerHeader(){await heading('FUNCIONARIO QUE REALIZO LA DILIGENCIA:',false,13);y+=7;for(let j=0;j<3;j++){font(false,13);const label=['Grado','Nombre y apellidos','Firma'][j];ctx.fillText(label,columns[j].x+(columns[j].w-ctx.measureText(label).width)/2,y+13);}y+=20;}
+  const calculate=r=>{const grade=wrap(r.values.grado,columns[0].w,false,12.5),name=wrap(r.values.nombre,columns[1].w,false,12.5);return {grade,name,h:Math.max(48,Math.max(grade.length,name.length)*15+8)};};
+  await ensure(Math.min(65+rows.reduce((sum,r)=>sum+calculate(r).h,0),H-4));await officerHeader();
+  for(const r of rows){const a=calculate(r);if(y+a.h>H-3){await next();await officerHeader();}
+   // La fila crece si el nombre o grado ocupa más de una línea.
+   for(let k=0;k<a.grade.length||k<a.name.length;k++){if(y+15>H-3){await next();await officerHeader();}font(false,12.5);if(a.grade[k])ctx.fillText(a.grade[k],columns[0].x,y+13);if(a.name[k])ctx.fillText(a.name[k],columns[1].x,y+13);y+=15;}
+   const rest=Math.max(30,a.h-Math.max(a.grade.length,a.name.length)*15);await ensure(rest);await signatureAt(r.signature,columns[2].x,y,columns[2].w,rest-2);for(const col of columns)rule(col.x,col.x+col.w,y+rest-1);y+=rest;
+  }
+ }
+ start();
+ const unit=d.institution||{},header=['CARABINEROS DE CHILE',unit.prefectura||'PREFECTURA SIN CONFIGURAR',unit.unidad||'UNIDAD SIN CONFIGURAR'];for(const line of header){for(const l of wrap(line,W,true,11)){font(true,11);ctx.fillText(l,0,y+11);y+=13;}}
+ y+=10;await heading(TITLE,true,15);await heading(SUBTITLE,true,15);y+=9;
+ await paragraph(intro(d.general),{indent:32,after:8});for(let i=0;i<RIGHTS.length;i++)await richRight(RIGHTS[i],i+1);y+=10;await paragraph(WARNING,{indent:32,after:12});
+ await ensure(40);await heading('DATOS DEL (LOS) DETENIDO(S):',false,14);y+=8;
+ for(let i=0;i<d.detenidos.length;i++)await personBlock(d.detenidos[i],i);
+ y+=8;await officerBlock(d.funcionarios);await finish();return pages;
+}
+    function assemblePrintPDF(pages) {
+      const enc = new TextEncoder();
+      const chunks = [];
+      const offsets = [0];
+      let length = 0;
+      
+      const add = x => {
+        const b = typeof x === 'string' ? enc.encode(x) : x;
+        chunks.push(b);
+        length += b.length;
+      };
+      
+      const obj = (i, body) => {
+        offsets[i] = length;
+        add(`${i} 0 obj\n`);
+        add(body);
+        add('\nendobj\n');
+      };
+      
+      add('%PDF-1.4\n');
+      obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+      obj(2, `<< /Type /Pages /Count ${pages.length} /Kids [${pages.map((_, i) => `${3 + i * 3} 0 R`).join(' ')}] >>`);
+      
+      pages.forEach((p, i) => {
+        const id = 3 + i * 3;
+        obj(id, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.276 841.89] /Resources << /XObject << /Im0 ${id + 1} 0 R >> >> /Contents ${id + 2} 0 R >>`);
+        offsets[id + 1] = length;
+        add(`${id + 1} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.bytes.length} >>\nstream\n`);
+        add(p.bytes);
+        add('\nendstream\nendobj\n');
+        
+        const stream = 'q\n527.244 0 0 773.858 34.016 34.016 cm\n/Im0 Do\nQ\n';
+        obj(id + 2, `<< /Length ${enc.encode(stream).length} >>\nstream\n${stream}endstream`);
+      });
+      
+      const xref = length;
+      add(`xref\n0 ${offsets.length}\n0000000000 65535 f \n`);
+      for (let i = 1; i < offsets.length; i++) {
+        add(`${String(offsets[i]).padStart(10, '0')} 00000 n \n`);
+      }
+      add(`trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+      
+      return new Blob(chunks, { type: 'application/pdf' });
+    }
+    
+
+function showModal(title,message){$('modal-title').textContent=title;$('modal-status').textContent=message;$('modal-buttons').textContent='';$('modal').hidden=false;}
+function modalButton(label,fn){const b=el('button','',label);b.type='button';b.onclick=fn;$('modal-buttons').appendChild(b);return b;}
+function closeModal(){$('modal').hidden=true;}
+async function output(action){busy=true;syncButtons();persist();showModal(action==='print'?'Imprimir acta':'Compartir acta','Generando PDF…');try{const pages=await makePages(snapshot()),pdf=assemblePrintPDF(pages);if(action==='print'){clearPrint();for(const p of pages){const u=URL.createObjectURL(p.blob);printURLs.push(u);const im=await image(u);$('print-pages').appendChild(im);}$('print-pages').hidden=false;$('modal-status').textContent='Documento listo para imprimir.';modalButton('Imprimir',()=>{closeModal();window.print();});modalButton('Descargar PDF',()=>download(pdf,filename('pdf')));modalButton('Cerrar',()=>{closeModal();clearPrint();});}
+ else{let file,native=false;try{file=new File([pdf],filename('pdf'),{type:'application/pdf'});native=!!navigator.share&&!!navigator.canShare&&navigator.canShare({files:[file]});}catch(e){}$('modal-status').textContent=native?'PDF listo. Seleccione Compartir PDF.':'PDF listo. Descárguelo y adjúntelo en WhatsApp, correo u otra aplicación.';if(native)modalButton('Compartir PDF',async()=>{try{await navigator.share({files:[file],title:'Acta de derechos del detenido'});}catch(e){if(e.name!=='AbortError')$('modal-status').textContent='No se pudo compartir. Puede descargar el PDF.';}});modalButton('Descargar PDF',()=>download(pdf,filename('pdf')));modalButton('Ver PDF',()=>{const u=URL.createObjectURL(pdf);window.open(u,'_blank');setTimeout(()=>URL.revokeObjectURL(u),120000);});modalButton('Cerrar',closeModal);}
+ }catch(e){$('modal-status').textContent='No se pudo generar el PDF: '+e.message;modalButton('Cerrar',closeModal);}finally{busy=false;syncButtons();}}
+document.querySelectorAll('[data-action]').forEach(b=>b.onclick=async()=>{if(!ready||busy)return;const action=b.getAttribute('data-action');if(action==='open')$('load').click();else if(action==='save'){persist();download(new Blob([JSON.stringify(snapshot())],{type:'application/json'}),filename('json'));}else if(action==='new'){if(!confirm('¿Crear una nueva acta y borrar el borrador actual?'))return;busy=true;syncButtons();try{await newAct();$('import-status').textContent='';persist();}catch(e){alert(e.message);}finally{busy=false;syncButtons();}}else output(action);});
+syncButtons();
+(async()=>{await ActasConfig.ready;if(epoch()!==openedEpoch){location.reload();return;}let d;try{d=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}if(validRecord(d)){await restore(d);status('Borrador recuperado de este dispositivo.');}else{await newAct();status('Guardado automático local activo.');}ready=true;syncButtons();persist();})().catch(e=>{status('No se pudo abrir el borrador. '+e.message);});
+if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>
