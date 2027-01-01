@@ -27,7 +27,7 @@ var intro='Doy cuenta a '+to+' que '+day+', ';var text;
 if(office){text=intro+'a las '+f.time+' horas, se presentó en la guardia de esta unidad policial '+identity(v)+', quien manifestó lo siguiente:'}
 else if(f.module==='terreno'){if(!clean(f.service)||!clean(f.destination)||!clean(f.leadName)||!clean(f.leadRank))return '';
 var lead=officer(f.leadRank,f.leadName), comp=company(f);if(comp===null)return '';
-text=intro+'siendo las '+f.time+' horas'+(f.approx?' aproximadamente':'')+', '+(clean(f.origin)?clean(f.origin).replace(/[,;.]$/,'')+', ':'')+'personal de '+clean(f.service)+(clean(f.shift)?' y de servicio '+clean(f.shift):'')+', a cargo de '+lead+comp+', se trasladó a '+clean(f.destination)+', con la finalidad de verificar un procedimiento de '+clean(f.offense)+'.\n\nSe recibió declaración de '+identity(v)+', quien manifestó lo siguiente:'}
+text=intro+'siendo las '+f.time+' horas'+(f.approx?' aproximadamente':'')+', '+(clean(f.origin)?clean(f.origin).replace(/[,;.]$/,'')+', ':'')+'personal de '+clean(f.service)+(clean(f.shift)?' y de servicio '+clean(f.shift):'')+', a cargo de '+lead+comp+(comp?', se trasladaron a ':', se trasladó a ')+clean(f.destination)+', con la finalidad de verificar un procedimiento de '+clean(f.offense)+'.\n\nSe recibió declaración de '+identity(v)+', quien manifestó lo siguiente:'}
 else return '';
 return 'DELITO: '+clean(f.offense)+'\n\n'+text+'\n\n'+String(v.relato)}
 function moduleFor(v){var place=lower(v&&v.lugar_diligencia);return place==='guardia'?'oficina':place==='población'||place==='poblacion'?'terreno':''}
