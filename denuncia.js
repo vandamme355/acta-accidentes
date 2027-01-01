@@ -51,6 +51,7 @@ function destinationPhrase(value){
   }
   return 'a '+prepared;
 }
+function quoteRelato(value){var original=String(value),wrapped=clean(original);if((wrapped.charAt(0)==='"'&&wrapped.charAt(wrapped.length-1)==='"')||(wrapped.charAt(0)==='“'&&wrapped.charAt(wrapped.length-1)==='”')||(wrapped.charAt(0)==='«'&&wrapped.charAt(wrapped.length-1)==='»'))return original;return '"'+original+'"'}
 function build(v,f,now){var to=recipient(f), office=f.module==='oficina', day=datePhrase(f.date,office,now);if(!to||!day||!/^([01]\d|2[0-3]):[0-5]\d$/.test(f.time)||!clean(f.offense)||!clean(v.nombre)||!clean(v.relato))return '';
 var intro='Doy cuenta a '+to+' que '+day+', ';var text;
 if(office){text=intro+'a las '+f.time+' horas, se presentó en la guardia de esta unidad policial '+identity(v)+', quien manifestó lo siguiente:'}
@@ -58,7 +59,7 @@ else if(f.module==='terreno'){if(!clean(f.service)||!clean(f.destination)||!clea
 var lead=officer(f.leadRank,f.leadName), comp=company(f);if(comp===null)return '';
 text=intro+'siendo las '+f.time+' horas'+(f.approx?' aproximadamente':'')+', '+(clean(f.origin)?clean(f.origin).replace(/[,;.]$/,'')+', ':'')+'personal de '+clean(f.service)+(clean(f.shift)?' y de servicio '+clean(f.shift):'')+', a cargo de '+lead+comp+(comp?', se trasladaron ':', se trasladó ')+destinationPhrase(f.destination)+', con la finalidad de verificar un procedimiento de '+clean(f.offense)+'.\n\nUna vez en el lugar, '+(comp?'se entrevistaron con '+identity(v):'se entrevistó '+interviewee(v))+', quien manifestó lo siguiente:'}
 else return '';
-return 'DELITO: '+clean(f.offense)+'\n\n'+text+'\n\n'+String(v.relato)}
+return 'DELITO: '+clean(f.offense)+'\n\n'+text+'\n\n'+quoteRelato(v.relato)}
 function moduleFor(v){var place=lower(v&&v.lugar_diligencia);return place==='guardia'?'oficina':place==='población'||place==='poblacion'?'terreno':''}
 function fingerprint(d){if(!d)return null;var v=d.values, keys=['fecha_hecho','hora_hecho','lugar_diligencia','fecha_denuncia','hora_denuncia','direccion_hecho','comuna_hecho','nombre','edad','rut','nacimiento','sexo','nacionalidad','fono','celular','dom_part','dom_com','email','civil','estudios','profesion','relato','grado_funcionario','grado','testigo_grado','testigo_nombre'];var base=[keys.map(function(k){return v[k]==null?'':String(v[k])}),clean(d.institution&&d.institution.comuna)],extra=witnessExtra(v);if(extra.length)base.push(extra);return JSON.stringify(base)}
 function read(){try{var raw=localStorage.getItem(KEY), reset=localStorage.getItem(RESET)||'';var d=raw?JSON.parse(raw):null;d=d&&d.type==='declaracion-victima'&&d.values&&clean(d.values.nombre)&&clean(d.values.relato)?d:null;return {source:fingerprint(d),reset:reset,d:d}}catch(e){return {source:null,reset:null,d:null}}}
