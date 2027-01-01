@@ -22,12 +22,40 @@ function officer(rank,name){return [clean(rank),clean(name)].filter(Boolean).joi
 function witnessExtra(v){var ids=[];Object.keys(v||{}).forEach(function(k){var m=/^testigo_(?:grado|nombre)_([0-9]+)$/.exec(k),id=m?Number(m[1]):0;if(Number.isSafeInteger(id)&&id>1&&ids.indexOf(id)===-1)ids.push(id)});return ids.sort(function(a,b){return a-b}).map(function(id){return {rank:clean(v['testigo_grado_'+id]),name:clean(v['testigo_nombre_'+id])}}).filter(function(p){return p.rank||p.name})}
 function witnessCompanions(v){return [{rank:clean(v.testigo_grado),name:clean(v.testigo_nombre)}].concat(witnessExtra(v)).filter(function(p){return p.name})}
 function company(f){var all=[{rank:f.compRank,name:f.compName}].concat(Array.isArray(f.companions)?f.companions:[]);if(all.some(function(p){return clean(p.rank)&&!clean(p.name)}))return null;var people=all.filter(function(p){return clean(p.name)});if(!people.length)return '';if(people.length===1)return ', en compañía del '+officer(people[0].rank||'funcionario',people[0].name);var names=people.map(function(p){return officer(p.rank,p.name)});return ', en compañía de los funcionarios '+names.slice(0,-1).join(', ')+' y '+names[names.length-1]}
+// Artículo del tipo de lugar, sin adivinar género de nombres propios.
+function destinationPhrase(value){
+  var place=clean(value);if(!place)return '';
+  // La dirección puede venir escrita ya con "a", "al" o "en".
+  var explicit='', prepared=place, prep=/^(a|al|en)\s+/i.exec(prepared);
+  if(prep){prepared=prepared.slice(prep[0].length);if(lower(prep[1])==='al')explicit='al'}
+  var article=/^(el|la|los|las)\s+/i.exec(prepared);
+  var rest=article?prepared.slice(article[0].length):prepared;
+  // Orden: abreviaturas y expresiones compuestas antes de palabras sueltas.
+  var rules=[
+    ['a la',/^(avda\.?|av\.?|avenida)(?=\s|$|[,;:])/i,'avenida'],
+    ['al',/^(pje\.?|psje\.?|pasaje)(?=\s|$|[,;:])/i,'pasaje'],
+    ['a la',/^(pobl\.?|pob\.?|poblaci[oó]n)(?=\s|$|[,;:])/i,'población'],
+    ['al',/^(borde\s+costero)(?=\s|$|[,;:])/i,'borde costero'],
+    ['a la',/^(calle|plaza|villa|ruta|autopista|carretera|localidad|comuna|ciudad|intersecci[oó]n|esquina|playa|rotonda|feria|estaci[oó]n|tenencia|comisar[ií]a|subcomisar[ií]a|unidad|v[ií]a|escuela|farmacia|sede|vivienda|casa|habitaci[oó]n|discoteca|tienda|sucursal|bencinera|cancha|parcela|residencia|pista|caleta|quebrada|ribera|entrada|salida|altura)(?=\s|$|[,;:])/i],
+    ['al',/^(callej[oó]n|sector|camino|puente|recinto|estadio|local|parque|cerro|t[uú]nel|cruce|kil[oó]metro|terminal|hospital|consultorio|cesfam|ret[eé]n|domicilio|inmueble|paseo|edificio|condominio|supermercado|centro|estacionamiento|cuartel|establecimiento)(?=\s|$|[,;:])/i],
+    ['a las',/^(dependencias|instalaciones|oficinas|parcelas|calles|avenidas|inmediaciones|afueras|proximidades)(?=\s|$|[,;:])/i],
+    ['a los',/^(departamentos|alrededores|pasajes|sectores|domicilios|locales|edificios)(?=\s|$|[,;:])/i]
+  ];
+  for(var i=0;i<rules.length;i++){var rule=rules[i],match=rule[1].exec(rest);if(match)return rule[0]+' '+(rule[2]||lower(match[0]))+rest.slice(match[0].length)}
+  if(explicit)return 'al '+rest;
+  if(article){
+    // Si el artículo es parte de un nombre propio, conservarlo (La Ligua, El Asiento).
+    if(article[1]!==lower(article[1])&&/^[A-ZÁÉÍÓÚÜÑ]/.test(rest))return 'a '+prepared;
+    return lower(article[1])==='el'?'al '+rest:'a '+lower(article[1])+' '+rest;
+  }
+  return 'a '+prepared;
+}
 function build(v,f,now){var to=recipient(f), office=f.module==='oficina', day=datePhrase(f.date,office,now);if(!to||!day||!/^([01]\d|2[0-3]):[0-5]\d$/.test(f.time)||!clean(f.offense)||!clean(v.nombre)||!clean(v.relato))return '';
 var intro='Doy cuenta a '+to+' que '+day+', ';var text;
 if(office){text=intro+'a las '+f.time+' horas, se presentó en la guardia de esta unidad policial '+identity(v)+', quien manifestó lo siguiente:'}
 else if(f.module==='terreno'){if(!clean(f.service)||!clean(f.destination)||!clean(f.leadName)||!clean(f.leadRank))return '';
 var lead=officer(f.leadRank,f.leadName), comp=company(f);if(comp===null)return '';
-text=intro+'siendo las '+f.time+' horas'+(f.approx?' aproximadamente':'')+', '+(clean(f.origin)?clean(f.origin).replace(/[,;.]$/,'')+', ':'')+'personal de '+clean(f.service)+(clean(f.shift)?' y de servicio '+clean(f.shift):'')+', a cargo de '+lead+comp+(comp?', se trasladaron a ':', se trasladó a ')+clean(f.destination)+', con la finalidad de verificar un procedimiento de '+clean(f.offense)+'.\n\nSe recibió declaración de '+identity(v)+', quien manifestó lo siguiente:'}
+text=intro+'siendo las '+f.time+' horas'+(f.approx?' aproximadamente':'')+', '+(clean(f.origin)?clean(f.origin).replace(/[,;.]$/,'')+', ':'')+'personal de '+clean(f.service)+(clean(f.shift)?' y de servicio '+clean(f.shift):'')+', a cargo de '+lead+comp+(comp?', se trasladaron ':', se trasladó ')+destinationPhrase(f.destination)+', con la finalidad de verificar un procedimiento de '+clean(f.offense)+'.\n\nSe recibió declaración de '+identity(v)+', quien manifestó lo siguiente:'}
 else return '';
 return 'DELITO: '+clean(f.offense)+'\n\n'+text+'\n\n'+String(v.relato)}
 function moduleFor(v){var place=lower(v&&v.lugar_diligencia);return place==='guardia'?'oficina':place==='población'||place==='poblacion'?'terreno':''}
@@ -59,7 +87,7 @@ if(!edited)refresh(false,false);else{$('copy').disabled=!clean($('output').value
 function refresh(force,save){if(!active||edited&&!force)return;var result=build(active.values,values());$('output').value=result;$('copy').disabled=!result;edited=false;$('hint').textContent=moduleFor(active.values)?pending():'Selecciona Guardia o Población en la declaración de víctima para determinar el módulo.';if(save!==false)persist()}
 function changed(){if(!sync(false))return;terrain();if(edited){$('hint').textContent=pending();persist();return}refresh()}
 function init(){sync(true);$('add-companion').addEventListener('click',function(){if(sync(false)&&moduleFor(active.values)==='terreno')addCompanion({},true)});fields.forEach(function(k){if(k==='module')return;$(k).addEventListener('input',changed);$(k).addEventListener('change',changed)});$('form').addEventListener('submit',function(e){e.preventDefault();if(!sync(false))return;if(edited&&!window.confirm('¿Reemplazar los cambios manuales del escrito?'))return;refresh(true)});$('output').addEventListener('input',function(){if(!sync(false)||!moduleFor(active.values))return;edited=true;$('copy').disabled=!clean($('output').value);persist()});$('copy').addEventListener('click',function(){if(!sync(false)||!moduleFor(active.values)||!clean($('output').value))return;var box=$('output'), message=function(ok){$('hint').textContent=ok?'Escrito copiado.':'Selecciona el texto y cópialo manualmente.'};function fallback(){box.focus();box.select();box.setSelectionRange(0,box.value.length);try{message(document.execCommand('copy'))}catch(e){message(false)}}if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(box.value).then(function(){message(true)},fallback);else fallback()});window.addEventListener('storage',function(e){if(e.key===KEY||e.key===RESET||e.key===null)sync(false);else if(e.key===DRAFT)sync(true)});window.addEventListener('pageshow',function(){sync(false)});window.addEventListener('focus',function(){sync(false)});document.addEventListener('visibilitychange',function(){if(!document.hidden)sync(false)})}
-if(typeof module==='object'&&module.exports){module.exports={build:build,identity:identity,datePhrase:datePhrase,company:company,witnessCompanions:witnessCompanions,fingerprint:fingerprint};return}
+if(typeof module==='object'&&module.exports){module.exports={build:build,identity:identity,datePhrase:datePhrase,company:company,witnessCompanions:witnessCompanions,fingerprint:fingerprint,destinationPhrase:destinationPhrase};return}
 if(window.ActasConfig)ActasConfig.ready.then(function(){ActasConfig.renderHeader();init()},init);else init();
 if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('./sw.js').catch(function(){});
 })();
