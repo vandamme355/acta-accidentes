@@ -1,5 +1,5 @@
-const CACHE = 'actas-v30-shell-68';
-const CORE = ['index.html','accidentes.html','fotografico.html','escritos.html','denuncia.html','denuncia.js','victima.html','minuta.html','derechos.html','salud.html','especies.html','personal.html','fuerza.html','entrada.html','manifest.webmanifest','pdf-compat.js','config-profile.js','configuracion.html'];
+const CACHE = 'actas-v30-shell-69';
+const CORE = ['index.html','accidentes.html','fotografico.html','escritos.html','denuncia.html','denuncia.js','victima.html','testigo.html','minuta.html','derechos.html','salud.html','especies.html','personal.html','fuerza.html','entrada.html','manifest.webmanifest','pdf-compat.js','config-profile.js','configuracion.html'];
 const OPTIONAL = ['icon-180.png','icon-192.png','icon-512.png','icon-maskable.png'];
 const FILES = CORE.concat(OPTIONAL);
 const urlFor = name => new URL(name,self.registration.scope).href;

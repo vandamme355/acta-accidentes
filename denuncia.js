@@ -73,7 +73,7 @@ function witnessDetails(doc,v){
   if(!doc||doc.type!=='declaracion-testigo'||doc.version!==1)return [];
   if(v&&doc.values&&clean(v.fecha_hecho)&&clean(doc.values.fecha_hecho)&&clean(v.fecha_hecho)!==clean(doc.values.fecha_hecho))return [];
   var list=Array.isArray(doc.witnesses)?doc.witnesses:doc.values?[doc.values]:[];
-  return list.filter(function(p){return p&&typeof p==='object'&&clean(p.nombre)}).map(function(p){return identity(p)});
+  return list.filter(function(p){return p&&typeof p==='object'&&clean(p.nombre)&&!(v&&clean(v.fecha_hecho)&&clean(p.fecha_hecho)&&clean(v.fecha_hecho)!==clean(p.fecha_hecho))}).map(function(p){return identity(p)});
 }
 function readWitnesses(v){try{return witnessDetails(JSON.parse(localStorage.getItem(WITNESS)||'null'),v)}catch(e){return []}}
 function citation(v,f){
