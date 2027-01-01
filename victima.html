@@ -122,7 +122,13 @@
     .witness-fields { grid-template-columns: 1fr 2fr; }
     .witness-fields .two { grid-column: auto; }
     .witness-signature { max-width: 480px; margin-top: 14px; }
-    .ap-witness { margin-top: 4mm; break-inside: avoid; }
+    .witness-card { border: 1px solid #d5dfda; border-radius: 9px; padding: 14px; margin-bottom: 12px; }
+    .witness-card h3 { margin: 0 0 12px; font-size: 15px; color: #154b3c; }
+    .witness-card-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .witness-card-head h3 { margin: 0; }
+    .ap-witness { margin-top: 4mm; break-inside: auto; }
+    .ap-witness-first { break-inside: avoid; }
+    .ap-witness-row + .ap-witness-row, .ap-witness-first + .ap-witness-row { margin-top: 2mm; }
     .ap-witness h3 { text-decoration: none; }
     .ap-witness-row { display: grid; grid-template-columns: 22% 50% 28%; gap: 0; break-inside: avoid; }
     .ap-witness-cell { min-width: 0; padding: 0 3mm; display: flex; flex-direction: column; text-align: center; }
@@ -216,8 +222,8 @@
     
     <section class="panel">
       <h2>TESTIGOS:</h2>
-      <div class="grid witness-fields" id="witness"></div>
-      <div id="witness-signature" class="witness-signature"></div>
+      <div id="witness-list"><div class="witness-card" id="witness-card-1"><h3>Testigo 1 (opcional)</h3><div class="grid witness-fields" id="witness"></div><div id="witness-signature" class="witness-signature"></div></div></div>
+      <button type="button" id="add-witness" class="no-print">+ Agregar testigo</button>
     </section>
     
     <section class="panel no-print">
@@ -383,6 +389,67 @@
     field('witness', 'testigo_grado', 'Grado', 'select', GRADOS);
     field('witness', 'testigo_nombre', 'Nombre y apellidos', 'text', [], 'two');
     signature('firma_testigo', 'Firma del testigo', 'witness-signature');
+
+    // Conserva los nombres originales del primer testigo para expedientes anteriores.
+    let witnessIds = [1];
+    let nextWitnessId = 2;
+    function witnessKeys(id) {
+      const suffix = id === 1 ? '' : '_' + id;
+      return { rank: 'testigo_grado' + suffix, name: 'testigo_nombre' + suffix, sign: 'firma_testigo' + suffix };
+    }
+    function renumberWitnesses() {
+      witnessIds.forEach((id, index) => {
+        const title = $('witness-card-' + id).querySelector('h3');
+        title.textContent = 'Testigo ' + (index + 1) + ' (opcional)';
+      });
+    }
+    function addWitness(id, save = true) {
+      if (!id) id = nextWitnessId;
+      if (witnessIds.indexOf(id) !== -1) return;
+      nextWitnessId = Math.max(nextWitnessId, id + 1);
+      witnessIds.push(id);
+      const card = el('div', 'witness-card');
+      card.id = 'witness-card-' + id;
+      const head = el('div', 'witness-card-head');
+      const remove = el('button', 'secondary no-print', 'Quitar testigo');
+      remove.type = 'button';
+      remove.onclick = () => { if (confirm('¿Quitar este testigo y su firma?')) removeWitness(id, true); };
+      head.append(el('h3'), remove);
+      const grid = el('div', 'grid witness-fields');
+      grid.id = 'witness-fields-' + id;
+      const signatureBox = el('div', 'witness-signature');
+      signatureBox.id = 'witness-signature-' + id;
+      card.append(head, grid, signatureBox);
+      $('witness-list').append(card);
+      const k = witnessKeys(id);
+      field(grid.id, k.rank, 'Grado', 'select', GRADOS);
+      field(grid.id, k.name, 'Nombre y apellidos', 'text', [], 'two');
+      signature(k.sign, 'Firma del testigo', signatureBox.id);
+      renumberWitnesses();
+      if (save) persist();
+    }
+    function removeWitness(id, save) {
+      if (id === 1 || witnessIds.indexOf(id) === -1) return;
+      const k = witnessKeys(id);
+      delete fields[k.rank]; delete fields[k.name]; delete canvases[k.sign]; delete hist[k.sign];
+      $('witness-card-' + id).remove();
+      witnessIds = witnessIds.filter(n => n !== id);
+      renumberWitnesses();
+      if (save) persist();
+    }
+    function restoreWitnesses(values) {
+      witnessIds.slice(1).forEach(id => removeWitness(id, false));
+      nextWitnessId = 2;
+      const ids = [];
+      Object.keys(values || {}).forEach(key => {
+        const m = /^testigo_(?:grado|nombre)_([0-9]+)$/.exec(key);
+        const id = m ? Number(m[1]) : 0;
+        if (Number.isSafeInteger(id) && id > 1 && ids.indexOf(id) === -1) ids.push(id);
+      });
+      ids.sort((a,b) => a-b).forEach(id => addWitness(id, false));
+    }
+    $('add-witness').onclick = () => addWitness();
+
     
     function defaults() {
       const now = new Date();
@@ -435,6 +502,7 @@ function data() {
       ActasConfig.setDocumentInstitution(d.institution);
       restoring = true;
       try {
+        restoreWitnesses(d.values);
         for (const [k, v] of Object.entries(fields)) {
           let value = Object.prototype.hasOwnProperty.call(d.values, k) ? String(d.values[k] ?? '') : (k === 'comuna_hecho' ? 'San Felipe' : '');
           if (v.e.tagName === 'SELECT' && value && !Array.from(v.e.options).some(o => o.value === value)) {
@@ -692,25 +760,29 @@ function data() {
       sheet.append(officer);
       
       const witness = el('div', 'ap-section ap-witness');
-      witness.append(el('h3', '', 'TESTIGOS:'));
-      
-      const wr = el('div', 'ap-witness-row');
-      for (const [label, id] of [['Grado', 'testigo_grado'], ['Nombre y apellidos', 'testigo_nombre'], ['Firma', 'firma_testigo']]) {
-        const cell = el('div', 'ap-witness-cell');
-        cell.append(el('div', 'ap-witness-label', label));
-        const value = el('div', 'ap-witness-value');
-        if (id === 'firma_testigo') {
-          const im = el('img');
-          im.src = canvases[id].toDataURL();
-          im.alt = '';
-          value.append(im);
-        } else {
-          value.textContent = val(id);
+      const first = el('div', 'ap-witness-first');
+      first.append(el('h3', '', 'TESTIGOS:'));
+      witness.append(first);
+      witnessIds.forEach((id, index) => {
+        const k = witnessKeys(id);
+        const wr = el('div', 'ap-witness-row');
+        for (const [label, key] of [['Grado', k.rank], ['Nombre y apellidos', k.name], ['Firma', k.sign]]) {
+          const cell = el('div', 'ap-witness-cell');
+          cell.append(el('div', 'ap-witness-label', label));
+          const value = el('div', 'ap-witness-value');
+          if (key === k.sign) {
+            const im = el('img');
+            im.src = canvases[key].toDataURL();
+            im.alt = '';
+            value.append(im);
+          } else {
+            value.textContent = val(key);
+          }
+          cell.append(value);
+          wr.append(cell);
         }
-        cell.append(value);
-        wr.append(cell);
-      }
-      witness.append(wr);
+        (index === 0 ? first : witness).append(wr);
+      });
       sheet.append(witness);
       
       return sheet;
@@ -782,7 +854,7 @@ function data() {
           
           if (r.width && r.height) {
             nodes.push({ kind: 'box', r, s, e });
-            if (e.matches('.ap-row,.ap-legal,.ap-section,.ap-signatures,.ap-sign,img')) {
+            if (e.matches('.ap-row,.ap-legal,.ap-section:not(.ap-witness),.ap-witness-first,.ap-witness-row,.ap-signatures,.ap-sign,img')) {
               blocks.push([r.top, r.bottom]);
             }
           }
