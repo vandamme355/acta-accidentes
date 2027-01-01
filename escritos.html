@@ -9,12 +9,12 @@
 <title>Registro escritos</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f1f5f3;color:#172b25;font:16px system-ui,sans-serif}header{background:#103f35;color:white;padding:28px max(20px,calc((100% - 900px)/2))}header .institution{width:max-content;max-width:100%;text-align:center;font-size:13px;font-weight:700;line-height:1.5}header h1{font-size:28px;margin:20px 0 4px}main{max-width:940px;margin:auto;padding:24px 20px}.back{display:inline-flex;min-height:44px;align-items:center;justify-content:center;padding:10px 16px;color:#193e33;background:#e6eeea;border:1px solid #d5dfda;border-radius:8px;text-decoration:none;font-weight:600;margin-bottom:18px}.back:focus{outline:2px solid #155748;outline-offset:2px}.panel{background:#fff;border:1px solid #d5dfda;border-radius:14px;padding:20px}.panel h2{color:#155748;font-size:20px;margin:0 0 8px}.panel p{color:#52665e;line-height:1.5;margin:0}.panel svg{width:36px;height:36px;stroke:#155748;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;margin-bottom:8px}
-</style>
+.denuncia-link{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px;padding:14px 16px;background:#155748;color:white;border-radius:8px;font-weight:600;text-decoration:none;min-height:44px}.denuncia-link:focus{outline:2px solid #155748;outline-offset:2px}</style>
 <script src="config-profile.js"></script>
 </head>
 <body>
 <header><div class="institution" data-institution-header>CARABINEROS DE CHILE<br>PREFECTURA ACONCAGUA NRO. 7<br>2DA COM SAN FELIPE</div><h1>Registro escritos</h1></header>
-<main><a class="back" href="index.html">← Inicio</a><section class="panel"><svg viewBox="0 0 28 28" aria-hidden="true"><rect x="6" y="4" width="15" height="22" rx="3"/><rect x="10" y="2" width="7" height="5" rx="1.5" fill="white"/><path d="M10 11h7M10 15h5M10 19h3M16 24l1-5 7-7 3 3-7 8zM22 14l3 3"/></svg><h2>Control y confección de escritos</h2><p>Las funciones de este apartado se incorporarán en una próxima actualización.</p></section></main>
+<main><a class="back" href="index.html">← Inicio</a><section class="panel"><svg viewBox="0 0 28 28" aria-hidden="true"><rect x="6" y="4" width="15" height="22" rx="3"/><rect x="10" y="2" width="7" height="5" rx="1.5" fill="white"/><path d="M10 11h7M10 15h5M10 19h3M16 24l1-5 7-7 3 3-7 8zM22 14l3 3"/></svg><h2>Control y confección de escritos</h2><p>Genera el escrito con la declaración de víctima activa en este dispositivo.</p><a class="denuncia-link" href="denuncia.html">Confección escrito denuncia <span aria-hidden="true">→</span></a></section></main>
 <script>
 if(window.ActasConfig)ActasConfig.ready.then(()=>ActasConfig.renderHeader()).catch(()=>{});
 if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('./sw.js').catch(()=>{});
