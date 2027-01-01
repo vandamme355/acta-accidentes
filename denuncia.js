@@ -53,20 +53,20 @@ function destinationPhrase(value){
 }
 function quoteRelato(value){var original=String(value),wrapped=clean(original);if((wrapped.charAt(0)==='"'&&wrapped.charAt(wrapped.length-1)==='"')||(wrapped.charAt(0)==='“'&&wrapped.charAt(wrapped.length-1)==='”')||(wrapped.charAt(0)==='«'&&wrapped.charAt(wrapped.length-1)==='»'))return original;return '"'+original+'"'}
 function speciesState(d,v){
-  var result={status:'none',species:'',value:''};
+  var result={status:'none',species:'',value:'',returned:false};
   if(!d||d.type!=='reconocimiento-especies'||d.version!==1||!d.values)return result;
   var e=d.values, description=typeof e.especies==='string'?e.especies:'', amount=typeof e.avaluo==='string'?e.avaluo:'';
-  if(!clean(description)&&!clean(amount))return result;
+  var returned=e.devolucion==='Sí';if(!clean(description)&&!clean(amount)&&!returned)return result;
   var normalizeId=function(x){return lower(x).replace(/[.\s-]/g,'')}, normalizeName=function(x){return lower(x).replace(/\s+/g,' ')};
   var a=normalizeId(v&&v.rut),b=normalizeId(e.rut),an=normalizeName(v&&v.nombre),bn=normalizeName(e.nombre);
   // No combinar procedimientos si los antecedentes disponibles contradicen la declaración activa.
   if((a&&b&&a!==b)||((!a||!b)&&an&&bn&&an!==bn)||(v&&clean(v.fecha_hecho)&&clean(e.fecha_hecho)&&clean(v.fecha_hecho)!==clean(e.fecha_hecho))){
     result.status='mismatch';return result;
   }
-  result.status='linked';result.species=description;result.value=amount;return result;
+  result.status='linked';result.species=description;result.value=amount;result.returned=returned;return result;
 }
-function readSpecies(v){try{return speciesState(JSON.parse(localStorage.getItem(SPECIES)||'null'),v)}catch(e){return {status:'none',species:'',value:''}}}
-function speciesAppendix(s){if(!s||s.status!=='linked')return '';var parts=[];if(clean(s.species))parts.push('ESPECIES SUSTRAIDAS O DAÑADAS: '+s.species);if(clean(s.value))parts.push('AVALUO: '+s.value);return parts.length?'\n\n'+parts.join('\n\n'):''}
+function readSpecies(v){try{return speciesState(JSON.parse(localStorage.getItem(SPECIES)||'null'),v)}catch(e){return {status:'none',species:'',value:'',returned:false}}}
+function speciesAppendix(s){if(!s||s.status!=='linked')return '';var parts=[];if(clean(s.species))parts.push('ESPECIES SUSTRAIDAS O DAÑADAS: '+s.species);if(clean(s.value))parts.push('AVALUO: '+s.value);if(s.returned===true)parts.push('DEVOLUCION DE ESPECIES: Previa orden del Fiscal, las especies previamente reconocidas fueron entregadas a su propietario o tenedor por el funcionario policial a cargo de la diligencia, mediante acta de reconocimiento, avalúo y devolución de especies, la cual se adjunta. El propietario o tenedor las recibió conforme.');return parts.length?'\n\n'+parts.join('\n\n'):''}
 function build(v,f,now,s){var to=recipient(f), office=f.module==='oficina', day=datePhrase(f.date,office,now);if(!to||!day||!/^([01]\d|2[0-3]):[0-5]\d$/.test(f.time)||!clean(f.offense)||!clean(v.nombre)||!clean(v.relato))return '';
 var intro='Doy cuenta a '+to+' que '+day+', ';var text;
 if(office){text=intro+'a las '+f.time+' horas, se presentó en la guardia de esta unidad policial '+identity(v)+', quien manifestó lo siguiente:'}
@@ -88,7 +88,7 @@ function clearCompanions(){extraCompanions=[];$('extra-companions').textContent=
 function setCompanions(list){clearCompanions();var first=list[0]||{};set('compRank',first.rank);set('compName',first.name);list.slice(1).forEach(function(p){addCompanion(p,false)})}
 function set(k,value){if(k==='approx')$(k).checked=!!value;else $(k).value=value||''}
 function terrain(){var yes=!!active&&moduleFor(active.values)==='terreno';$('terrain').hidden=!yes;$('terrain').disabled=!yes}
-function showSpecies(){var status=$('species-status');if(!active){status.hidden=true;status.textContent='';return}status.hidden=false;status.textContent=species&&species.status==='linked'?'Acta de reconocimiento de especies activa: se incorporan sus especies y/o avalúo al final del escrito.':species&&species.status==='mismatch'?'No se incorporó el acta de especies: sus antecedentes no coinciden con la declaración activa. Revisa ambos borradores.':'No hay especies ni avalúo registrados en el borrador activo.'}
+function showSpecies(){var status=$('species-status');if(!active){status.hidden=true;status.textContent='';return}status.hidden=false;status.textContent=species&&species.status==='linked'?'Acta de reconocimiento de especies activa: se incorporan al final del escrito los antecedentes registrados y, si está activada, la devolución.':species&&species.status==='mismatch'?'No se incorporó el acta de especies: sus antecedentes no coinciden con la declaración activa. Revisa ambos borradores.':'No hay especies, avalúo ni devolución registrados en el borrador activo.'}
 function updateEditedSpecies(){
   var next=speciesAppendix(species),box=$('output'),old=appliedSpecies;
   if(speciesConflict)return;
