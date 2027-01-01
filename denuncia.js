@@ -69,25 +69,32 @@ function readSpecies(v){try{return speciesState(JSON.parse(localStorage.getItem(
 function speciesAppendix(s){if(!s||s.status!=='linked')return '';var parts=[];if(clean(s.species))parts.push('ESPECIES SUSTRAIDAS O DAÑADAS: Conforme al siguiente detalle:\n\n'+s.species);if(clean(s.value))parts.push('AVALUO: '+s.value);if(s.returned===true)parts.push('DEVOLUCION DE ESPECIES: Previa orden del Fiscal, las especies previamente reconocidas fueron entregadas a su propietario o tenedor por el funcionario policial a cargo de la diligencia, mediante acta de reconocimiento, avalúo y devolución de especies, la cual se adjunta. El propietario o tenedor las recibió conforme.');return parts.length?'\n\n'+parts.join('\n\n'):''}
 // Consultar cada folio de la declaración independiente, no los firmantes de la diligencia.
 function witnessState(doc,v){
-  var result={details:[],pending:0,mismatch:0};
-  if(!doc||doc.type!=='declaracion-testigo'||doc.version!==1)return result;
+  var result={details:[],total:0,pending:0,withoutStory:0,mismatch:0,error:false};
+  if(!doc)return result;
+  if(doc.type!=='declaracion-testigo'||doc.version!==1){result.error=true;return result}
   var entries=Array.isArray(doc.entries)?doc.entries:null;
   var list=entries?entries.slice(0,20).map(function(rec){return rec&&rec.values||{}}):Array.isArray(doc.witnesses)?doc.witnesses.slice(0,20):doc.values?[doc.values]:[];
+  result.total=list.length;
   list.forEach(function(p){
-    if(!p||typeof p!=='object'||!clean(p.nombre)||((entries||!Array.isArray(doc.witnesses))&&!clean(p.relato))){result.pending++;return}
-    if(v&&clean(v.fecha_hecho)&&clean(p.fecha_hecho)&&clean(v.fecha_hecho)!==clean(p.fecha_hecho)){result.mismatch++;return}
+    if(!p||typeof p!=='object'||!clean(p.nombre)){result.pending++;return}
+    // La sección TESTIGOS utiliza solamente la identificación de los folios activos.
+    // No excluir un declarante porque aún falte su relato o por una fecha distinta.
+    if((entries||!Array.isArray(doc.witnesses))&&!clean(p.relato))result.withoutStory++;
+    if(v&&clean(v.fecha_hecho)&&clean(p.fecha_hecho)&&clean(v.fecha_hecho)!==clean(p.fecha_hecho))result.mismatch++;
     result.details.push(identity(p));
   });
   return result;
 }
 function witnessDetails(doc,v){return witnessState(doc,v).details}
-function readWitnesses(v){try{return witnessState(JSON.parse(localStorage.getItem(WITNESS)||'null'),v)}catch(e){return {details:[],pending:0,mismatch:0}}}
+function readWitnesses(v){try{return witnessState(JSON.parse(localStorage.getItem(WITNESS)||'null'),v)}catch(e){return {details:[],total:0,pending:0,withoutStory:0,mismatch:0,error:true}}}
 function showWitnesses(state){
   var box=$('witness-status');if(!box)return;
   box.hidden=!active;if(!active){box.textContent='';return}
-  var n=state.details.length, parts=[n===1?'1 declaración de testigo incorporada.':n+' declaraciones de testigos incorporadas.'];
-  if(state.pending)parts.push(state.pending+' folio(s) pendiente(s) de nombre o relato.');
-  if(state.mismatch)parts.push(state.mismatch+' folio(s) omitido(s): fecha de ocurrencia distinta de la víctima. Revisa que correspondan al mismo procedimiento.');
+  if(state.error){box.textContent='No fue posible leer la memoria del acta de testigo. Abre esa acta y comprueba el borrador antes de copiar el escrito.';return}
+  var n=state.details.length,parts=['TESTIGOS: '+n+' de '+(state.total||0)+' folios incorporados desde el acta de declaración de testigo.'];
+  if(state.pending)parts.push(state.pending+' folio(s) sin nombre, no incorporados.');
+  if(state.withoutStory)parts.push(state.withoutStory+' folio(s) con relato pendiente; se incluyen sus datos personales.');
+  if(state.mismatch)parts.push('Atención: '+state.mismatch+' folio(s) tienen fecha de ocurrencia distinta. Comprueba que pertenezcan al mismo procedimiento.');
   box.textContent=parts.join(' ');
 }
 function citation(v,f){
@@ -98,7 +105,7 @@ function citation(v,f){
   return subject+(plural?' quedaron':' quedó')+' a la espera de citación por parte de '+target+'.';
 }
 function closingAppendix(v,f,s,w){
-  return speciesAppendix(s)+'\n\nTESTIGO: '+(w&&w.length?w.join('\n\n'):'No hay.')+'\n\nCITACION: '+citation(v,f);
+  return speciesAppendix(s)+'\n\nTESTIGOS: '+(w&&w.length?'\n\n'+w.map(function(person,i){return (i+1)+'. '+person}).join('\n\n'):'No hay.')+'\n\nCITACION: '+citation(v,f);
 }
 function build(v,f,now,s,w){var to=recipient(f), office=f.module==='oficina', day=datePhrase(f.date,office,now);if(!to||!day||!/^([01]\d|2[0-3]):[0-5]\d$/.test(f.time)||!clean(f.offense)||!clean(v.nombre)||!clean(v.relato))return '';
 var intro='Doy cuenta a '+to+' que '+day+', ';var text;
