@@ -484,7 +484,7 @@
     function blankRecord(){return {type:'declaracion-testigo',version:1,institution:ActasConfig.get().institution,values:defaults(),juicio:'',signatures:{}}}
     function data(){return {autoSignature:autoSig.metadata(),officerProfile:officerProfile.metadata(),type:'declaracion-testigo',version:1,institution:ActasConfig.institution(),values:Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v.e.value])),juicio:(document.querySelector('[name=juicio]:checked')||{}).value||'',signatures:Object.fromEntries(Object.entries(canvases).map(([k,c])=>[k,c.toDataURL()]))}}
     function pack(){
-      return {type:'declaracion-testigo',version:1,count:entries.length,activeIndex:activeIndex,entries:entries,witnesses:entries.filter(complete).map(rec=>Object.fromEntries(PERSON_KEYS.map(k=>[k,rec.values[k]||''])))};
+      return {type:'declaracion-testigo',version:1,count:entries.length,activeIndex:activeIndex,entries:entries,witnesses:entries.filter(rec=>rec&&rec.values&&clean(rec.values.nombre)).map(rec=>Object.fromEntries(PERSON_KEYS.map(k=>[k,rec.values[k]||''])))};
     }
     function renderFolio(){
       const count=entries.length||1,nav=$('folio-list');$('witness-count').value=String(count);$('witness-count').disabled=restoring;
