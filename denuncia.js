@@ -67,15 +67,29 @@ function speciesState(d,v){
 }
 function readSpecies(v){try{return speciesState(JSON.parse(localStorage.getItem(SPECIES)||'null'),v)}catch(e){return {status:'none',species:'',value:'',returned:false}}}
 function speciesAppendix(s){if(!s||s.status!=='linked')return '';var parts=[];if(clean(s.species))parts.push('ESPECIES SUSTRAIDAS O DAÑADAS: Conforme al siguiente detalle:\n\n'+s.species);if(clean(s.value))parts.push('AVALUO: '+s.value);if(s.returned===true)parts.push('DEVOLUCION DE ESPECIES: Previa orden del Fiscal, las especies previamente reconocidas fueron entregadas a su propietario o tenedor por el funcionario policial a cargo de la diligencia, mediante acta de reconocimiento, avalúo y devolución de especies, la cual se adjunta. El propietario o tenedor las recibió conforme.');return parts.length?'\n\n'+parts.join('\n\n'):''}
-// Contrato previsto para la futura acta de declaración de testigo.
-// Solo se recupera la identificación, nunca el relato ni las firmas.
-function witnessDetails(doc,v){
-  if(!doc||doc.type!=='declaracion-testigo'||doc.version!==1)return [];
-  if(v&&doc.values&&clean(v.fecha_hecho)&&clean(doc.values.fecha_hecho)&&clean(v.fecha_hecho)!==clean(doc.values.fecha_hecho))return [];
-  var list=Array.isArray(doc.witnesses)?doc.witnesses:doc.values?[doc.values]:[];
-  return list.filter(function(p){return p&&typeof p==='object'&&clean(p.nombre)&&!(v&&clean(v.fecha_hecho)&&clean(p.fecha_hecho)&&clean(v.fecha_hecho)!==clean(p.fecha_hecho))}).map(function(p){return identity(p)});
+// Consultar cada folio de la declaración independiente, no los firmantes de la diligencia.
+function witnessState(doc,v){
+  var result={details:[],pending:0,mismatch:0};
+  if(!doc||doc.type!=='declaracion-testigo'||doc.version!==1)return result;
+  var entries=Array.isArray(doc.entries)?doc.entries:null;
+  var list=entries?entries.slice(0,20).map(function(rec){return rec&&rec.values||{}}):Array.isArray(doc.witnesses)?doc.witnesses.slice(0,20):doc.values?[doc.values]:[];
+  list.forEach(function(p){
+    if(!p||typeof p!=='object'||!clean(p.nombre)||((entries||!Array.isArray(doc.witnesses))&&!clean(p.relato))){result.pending++;return}
+    if(v&&clean(v.fecha_hecho)&&clean(p.fecha_hecho)&&clean(v.fecha_hecho)!==clean(p.fecha_hecho)){result.mismatch++;return}
+    result.details.push(identity(p));
+  });
+  return result;
 }
-function readWitnesses(v){try{return witnessDetails(JSON.parse(localStorage.getItem(WITNESS)||'null'),v)}catch(e){return []}}
+function witnessDetails(doc,v){return witnessState(doc,v).details}
+function readWitnesses(v){try{return witnessState(JSON.parse(localStorage.getItem(WITNESS)||'null'),v)}catch(e){return {details:[],pending:0,mismatch:0}}}
+function showWitnesses(state){
+  var box=$('witness-status');if(!box)return;
+  box.hidden=!active;if(!active){box.textContent='';return}
+  var n=state.details.length, parts=[n===1?'1 declaración de testigo incorporada.':n+' declaraciones de testigos incorporadas.'];
+  if(state.pending)parts.push(state.pending+' folio(s) pendiente(s) de nombre o relato.');
+  if(state.mismatch)parts.push(state.mismatch+' folio(s) omitido(s): fecha de ocurrencia distinta de la víctima. Revisa que correspondan al mismo procedimiento.');
+  box.textContent=parts.join(' ');
+}
 function citation(v,f){
   var people=Array.isArray(v)?v:[v], plural=people.length>1, allFemale=people.length>0&&people.every(function(p){return lower(p&&p.sexo)==='femenino'}), anyKnown=people.some(function(p){var sex=lower(p&&p.sexo);return sex==='masculino'||sex==='femenino'});
   var subject=plural?(allFemale?'Las denunciantes':anyKnown?'Los denunciantes':'Las personas denunciantes'):(allFemale?'La denunciante':anyKnown?'El denunciante':'La persona denunciante');
@@ -96,7 +110,7 @@ else return '';
 return 'DELITO: '+clean(f.offense)+'\n\n'+text+'\n\n'+quoteRelato(v.relato)+closingAppendix(v,f,s,w)}
 function moduleFor(v){var place=lower(v&&v.lugar_diligencia);return place==='guardia'?'oficina':place==='población'||place==='poblacion'?'terreno':''}
 function fingerprint(d){if(!d)return null;var v=d.values, keys=['fecha_hecho','hora_hecho','lugar_diligencia','fecha_denuncia','hora_denuncia','direccion_hecho','comuna_hecho','nombre','edad','rut','nacimiento','sexo','nacionalidad','fono','celular','dom_part','dom_com','email','civil','estudios','profesion','relato','grado_funcionario','grado','testigo_grado','testigo_nombre'];var base=[keys.map(function(k){return v[k]==null?'':String(v[k])}),clean(d.institution&&d.institution.comuna)],extra=witnessExtra(v);if(extra.length)base.push(extra);return JSON.stringify(base)}
-function read(){try{var raw=localStorage.getItem(KEY), reset=localStorage.getItem(RESET)||'';var d=raw?JSON.parse(raw):null;d=d&&d.type==='declaracion-victima'&&d.values&&clean(d.values.nombre)&&clean(d.values.relato)?d:null;return {source:fingerprint(d),reset:reset,d:d,species:d?readSpecies(d.values):null,witnesses:d?readWitnesses(d.values):[]}}catch(e){return {source:null,reset:null,d:null,species:null,witnesses:[]}}}
+function read(){try{var raw=localStorage.getItem(KEY), reset=localStorage.getItem(RESET)||'';var d=raw?JSON.parse(raw):null;d=d&&d.type==='declaracion-victima'&&d.values&&clean(d.values.nombre)&&clean(d.values.relato)?d:null;var ws=d?readWitnesses(d.values):{details:[],pending:0,mismatch:0};return {source:fingerprint(d),reset:reset,d:d,species:d?readSpecies(d.values):null,witnesses:ws.details,witnessState:ws}}catch(e){return {source:null,reset:null,d:null,species:null,witnesses:[],witnessState:{details:[],pending:0,mismatch:0}}}}
 function readDraft(){try{var raw=localStorage.getItem(DRAFT);return raw?JSON.parse(raw):null}catch(e){return null}}
 function discard(){try{localStorage.removeItem(DRAFT)}catch(e){}}
 function values(){var out={};fields.forEach(function(k){out[k]=k==='module'?moduleFor(active&&active.values):k==='approx'?$(k).checked:$(k).value});out.companions=extraCompanions.map(function(p){return {rank:p.rank.value,name:p.name.value}});return out}
@@ -120,7 +134,7 @@ function updateEditedSpecies(){
 function pending(){return speciesConflict?'Los apartados finales cambiaron y fueron editados manualmente. Pulsa Regenerar para actualizar el escrito antes de copiarlo.':edited?'Hay cambios manuales. Pulsa Regenerar para reemplazarlos con los datos actuales.':$('output').value?'Revisa el escrito antes de copiarlo. Puedes editarlo directamente.':'Completa los campos del procedimiento para generar el escrito automáticamente.'}
 function persist(){if(!active)return;var current=read();if(current.source!==signature||current.reset!==epoch||!current.d||JSON.stringify(current.species)!==JSON.stringify(species)||JSON.stringify(current.witnesses)!==JSON.stringify(witnesses)){sync(false);return}
 try{localStorage.setItem(DRAFT,JSON.stringify({version:1,source:signature,epoch:epoch,values:values(),output:$('output').value,edited:edited,speciesAppendix:appliedSpecies,speciesConflict:speciesConflict}));$('save-status').textContent='Borrador guardado temporalmente en este dispositivo.'}catch(e){$('save-status').textContent='No se pudo guardar el borrador. Copia el escrito antes de salir.'}}
-function sync(force){var s=read();if(!force&&signature===s.source&&epoch===s.reset){if(JSON.stringify(species)!==JSON.stringify(s.species)||JSON.stringify(witnesses)!==JSON.stringify(s.witnesses)){species=s.species;witnesses=s.witnesses;showSpecies();if(active){if(edited){updateEditedSpecies();$('copy').disabled=speciesConflict||!clean($('output').value);$('hint').textContent=pending();persist()}else refresh(false,true)}}return !!active}signature=s.source;epoch=s.reset;active=s.d;species=s.species;witnesses=s.witnesses;appliedSpecies='';speciesConflict=false;edited=false;clearCompanions();fields.forEach(function(k){set(k,'')});$('output').value='';$('copy').disabled=true;$('save-status').textContent='';$('form').hidden=!active;$('empty').hidden=!!active;showSpecies();
+function sync(force){var s=read();if(!force&&signature===s.source&&epoch===s.reset){showWitnesses(s.witnessState);if(JSON.stringify(species)!==JSON.stringify(s.species)||JSON.stringify(witnesses)!==JSON.stringify(s.witnesses)){species=s.species;witnesses=s.witnesses;showSpecies();if(active){if(edited){updateEditedSpecies();$('copy').disabled=speciesConflict||!clean($('output').value);$('hint').textContent=pending();persist()}else refresh(false,true)}}return !!active}signature=s.source;epoch=s.reset;active=s.d;species=s.species;witnesses=s.witnesses;appliedSpecies='';speciesConflict=false;edited=false;clearCompanions();fields.forEach(function(k){set(k,'')});$('output').value='';$('copy').disabled=true;$('save-status').textContent='';$('form').hidden=!active;$('empty').hidden=!!active;showSpecies();showWitnesses(s.witnessState);
 var stored=readDraft();if(stored&&(stored.version!==1||stored.source!==signature||stored.epoch!==epoch||!active)){discard();stored=null}
 if(!active){$('source').textContent='No hay una declaración de víctima con nombre y relato guardados en la memoria actual.';return false}
 var v=active.values, person={}, inst=active.institution||{};try{if(window.ActasConfig){person=ActasConfig.person()||{};if(!inst.comuna)inst=ActasConfig.institution()||{}}}catch(e){}
@@ -132,8 +146,18 @@ terrain();$('output').readOnly=!moduleFor(v);if(!moduleFor(v)){$('hint').textCon
 if(!edited)refresh(false,false);else{$('copy').disabled=speciesConflict||!clean($('output').value);$('hint').textContent=pending()}return true}
 function refresh(force,save){if(!active||edited&&!force)return;var result=build(active.values,values(),undefined,species,witnesses);$('output').value=result;$('copy').disabled=!result;edited=false;speciesConflict=false;appliedSpecies=result?closingAppendix(active.values,values(),species,witnesses):'';$('hint').textContent=moduleFor(active.values)?pending():'Selecciona Guardia o Población en la declaración de víctima para determinar el módulo.';if(save!==false)persist()}
 function changed(){if(!sync(false))return;terrain();if(edited){$('hint').textContent=pending();persist();return}refresh()}
-function init(){sync(true);$('add-companion').addEventListener('click',function(){if(sync(false)&&moduleFor(active.values)==='terreno')addCompanion({},true)});fields.forEach(function(k){if(k==='module')return;$(k).addEventListener('input',changed);$(k).addEventListener('change',changed)});$('form').addEventListener('submit',function(e){e.preventDefault();if(!sync(false))return;if(edited&&!window.confirm('¿Reemplazar los cambios manuales del escrito?'))return;refresh(true)});$('output').addEventListener('input',function(){if(!sync(false)||!moduleFor(active.values))return;edited=true;$('copy').disabled=speciesConflict||!clean($('output').value);persist()});$('copy').addEventListener('click',function(){if(!sync(false)||!moduleFor(active.values)||speciesConflict||!clean($('output').value))return;var box=$('output'), message=function(ok){$('hint').textContent=ok?'Escrito copiado.':'Selecciona el texto y cópialo manualmente.'};function fallback(){box.focus();box.select();box.setSelectionRange(0,box.value.length);try{message(document.execCommand('copy'))}catch(e){message(false)}}if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(box.value).then(function(){message(true)},fallback);else fallback()});window.addEventListener('storage',function(e){if(e.key===KEY||e.key===SPECIES||e.key===WITNESS||e.key===RESET||e.key===null)sync(false);else if(e.key===DRAFT)sync(true)});window.addEventListener('pageshow',function(){sync(false)});window.addEventListener('focus',function(){sync(false)});document.addEventListener('visibilitychange',function(){if(!document.hidden)sync(false)})}
-if(typeof module==='object'&&module.exports){module.exports={build:build,identity:identity,datePhrase:datePhrase,company:company,witnessCompanions:witnessCompanions,fingerprint:fingerprint,destinationPhrase:destinationPhrase,speciesState:speciesState,speciesAppendix:speciesAppendix,witnessDetails:witnessDetails,citation:citation,closingAppendix:closingAppendix};return}
+function regenerate(e){
+  if(e)e.preventDefault();
+  // Leer nuevamente la memoria local aun cuando el formulario no sea válido todavía.
+  if(edited&&!window.confirm('¿Reemplazar los cambios manuales del escrito con las actas vigentes?'))return;
+  if(!sync(false))return;
+  refresh(true);
+  var result=$('output').value;
+  $('hint').textContent=result?'Escrito regenerado con los datos actuales de víctima, especies y testigos. Revísalo antes de copiarlo.':moduleFor(active.values)?'Actas verificadas. Completa los datos del procedimiento para generar el escrito.':pending();
+  if(!result&&$('form').reportValidity)$('form').reportValidity();
+}
+function init(){sync(true);if($('regenerate'))$('regenerate').addEventListener('click',regenerate);$('add-companion').addEventListener('click',function(){if(sync(false)&&moduleFor(active.values)==='terreno')addCompanion({},true)});fields.forEach(function(k){if(k==='module')return;$(k).addEventListener('input',changed);$(k).addEventListener('change',changed)});$('form').addEventListener('submit',regenerate);$('output').addEventListener('input',function(){if(!sync(false)||!moduleFor(active.values))return;edited=true;$('copy').disabled=speciesConflict||!clean($('output').value);persist()});$('copy').addEventListener('click',function(){if(!sync(false)||!moduleFor(active.values)||speciesConflict||!clean($('output').value))return;var box=$('output'), message=function(ok){$('hint').textContent=ok?'Escrito copiado.':'Selecciona el texto y cópialo manualmente.'};function fallback(){box.focus();box.select();box.setSelectionRange(0,box.value.length);try{message(document.execCommand('copy'))}catch(e){message(false)}}if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(box.value).then(function(){message(true)},fallback);else fallback()});window.addEventListener('storage',function(e){if(e.key===KEY||e.key===SPECIES||e.key===WITNESS||e.key===RESET||e.key===null)sync(false);else if(e.key===DRAFT)sync(true)});window.addEventListener('pageshow',function(){sync(false)});window.addEventListener('focus',function(){sync(false)});document.addEventListener('visibilitychange',function(){if(!document.hidden)sync(false)})}
+if(typeof module==='object'&&module.exports){module.exports={build:build,identity:identity,datePhrase:datePhrase,company:company,witnessCompanions:witnessCompanions,fingerprint:fingerprint,destinationPhrase:destinationPhrase,speciesState:speciesState,speciesAppendix:speciesAppendix,witnessDetails:witnessDetails,witnessState:witnessState,citation:citation,closingAppendix:closingAppendix};return}
 if(window.ActasConfig)ActasConfig.ready.then(function(){ActasConfig.renderHeader();init()},init);else init();
 if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('./sw.js').catch(function(){});
 })();
