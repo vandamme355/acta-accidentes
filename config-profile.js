@@ -7,7 +7,7 @@ const DRAFT_KEYS = ['acta-accidentes-draft-v18','acta-victima-draft-v1','acta-mi
 const DRAFT_RESET_KEY = 'actas.drafts.reset';
 function draftEpoch(){try{return localStorage.getItem(DRAFT_RESET_KEY)||''}catch(e){return ''}}
 const openedDraftEpoch=draftEpoch();
-const isActPage=/^(accidentes|victima|minuta|salud|especies|personal|fuerza|entrada|derechos|fotografico)\.html$/.test(location.pathname.split('/').pop());
+const isActPage=/^(accidentes|victima|testigo|minuta|salud|especies|personal|fuerza|entrada|derechos|fotografico)\.html$/.test(location.pathname.split('/').pop());
 let refreshingDraft=false;
 function refreshStaleDraft(){
  if(!isActPage||openedDraftEpoch===draftEpoch()||refreshingDraft)return;
