@@ -1,0 +1,155 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#103f35"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><title>Formulario de consentimiento informado</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f3;color:#172b25;font:15px system-ui,sans-serif}header{background:#103f35;color:white;padding:24px 20px}.institution{display:table;max-width:100%;text-align:center;font-weight:700;line-height:1.4}h1{font-size:24px;margin:14px 0 0}main{max-width:1180px;margin:20px auto;padding:0 15px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}section.panel{background:white;border:1px solid #d5dfda;border-radius:12px;padding:20px;min-width:0}h2{font-size:18px;color:#154b3c;margin:0 0 12px}h3{font-size:16px;margin:0 0 12px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.fieldbox{display:flex;flex-direction:column;gap:6px;min-width:0}.fieldbox>label{font-weight:600;font-size:13px}.wide{grid-column:1/-1}.two{grid-column:span 2}input,textarea,select{display:block;font:inherit;color:inherit;width:100%;max-width:100%;min-width:0;min-height:44px;border:1px solid #b9c9c2;border-radius:7px;padding:10px;background:white}button,.btn{font:inherit;border:0;background:#155748;color:white;padding:10px 12px;border-radius:8px;cursor:pointer;text-decoration:none;text-align:center;min-height:44px}.secondary{background:#e6eeea;color:#193e33}button:disabled{opacity:.5;cursor:default}.toolbar{display:flex;flex-wrap:wrap;padding:8px;background:white;border-bottom:1px solid #ccd8d2}.toolbar.top{position:sticky;top:0;z-index:5}.toolbar>a,.toolbar>button{flex:1 1 calc(16.66% - 8px);margin:4px;display:flex;align-items:center;justify-content:center;min-width:0}.repeat-card{border:1px solid #ccd8d2;border-radius:8px;padding:14px;margin:12px 0;min-width:0}.repeat-card .grid{min-width:0}.count{display:flex;flex-wrap:wrap;align-items:flex-end;margin-bottom:8px}.count .fieldbox{flex:1 1 160px;max-width:240px;margin:0 10px 8px 0}.count button{margin-bottom:8px}.drawing{border:1px solid #aabcb4;border-radius:6px;overflow:hidden;background:white;max-width:480px}.drawing canvas{display:block;width:100%;height:auto;touch-action:none}.signature{margin-top:14px}.tools{display:flex;flex-wrap:wrap;margin-top:8px}.tools button{margin:0 8px 8px 0}.hint,#status,#import-status{font-size:13px;color:#52665e;line-height:1.45}.legal{font-size:14px;line-height:1.5}.legal p{margin:8px 0}.legal ol{padding-left:24px;margin:12px 0}.legal li{margin:3px 0}.import{margin-bottom:16px}.import button{width:100%}#status{margin:10px 16px}#modal[hidden],[hidden]{display:none!important}#modal{position:fixed;top:0;right:0;bottom:0;left:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.48);z-index:20;padding:16px}#modal section{width:100%;max-width:500px;max-height:100%;overflow:auto}#print-pages{display:none}
+@media(max-width:650px){.grid{grid-template-columns:minmax(0,1fr)}.grid>.fieldbox{grid-column:1/-1}.toolbar>a,.toolbar>button{flex-basis:calc(33.33% - 8px);padding:8px 3px}.toolbar.top{position:static}section.panel{padding:15px}.repeat-card{padding:12px}input,select,textarea{font-size:16px}}@media(max-width:300px){.toolbar>a,.toolbar>button{flex-basis:calc(50% - 8px)}}
+@page{size:A4;margin:12mm}
+@media print{body{background:white}body>header,body>.toolbar,body>main,#status,#modal{display:none!important}#print-pages,#print-pages[hidden]{display:block!important}#print-pages img{width:186mm;height:272.8mm;display:block;page-break-after:always;break-after:page}#print-pages img:last-child{page-break-after:auto;break-after:auto}}
+
+.condition-list{display:grid;gap:8px}.condition{display:flex;align-items:flex-start;gap:12px;padding:12px;border:1px solid #d5dfda;border-radius:8px;font-weight:600;line-height:1.45;cursor:pointer}.condition input{width:22px;height:22px;min-height:22px;flex:none;margin:0;accent-color:#155748}.condition:focus-within{outline:2px solid #155748}.legal{line-height:1.6}.import{margin:0 0 16px}.drawing{max-width:520px}canvas{background:white}#status{overflow-wrap:anywhere}header .institution{font-size:13px}.signature-header{font-weight:600}.signature .tools button{min-width:100px}#modal-buttons{gap:6px}
+
+.source-picker{margin:12px 0;padding:12px;border:1px solid #ccd8d2;border-radius:8px;background:#f4f7f5}.source-picker label{font-weight:600;display:block;margin-bottom:6px}.source-picker button{margin-top:10px}.consent-choices{display:flex;flex-wrap:wrap;gap:12px}.choice{display:flex;align-items:center;gap:8px;background:#f4f7f5;border:1px solid #cddbd4;border-radius:8px;padding:10px 12px;min-height:44px;cursor:pointer}.choice input{width:22px;height:22px;min-height:22px;flex:none;margin:0;accent-color:#155748}.choice:focus-within{outline:2px solid #155748}.drawing{max-width:520px}header .institution{font-size:13px}.signature .tools button{min-width:100px}
+</style><script src="config-profile.js"></script></head><body><header><div class="institution" data-institution-header>CARABINEROS DE CHILE<br>PREFECTURA ACONCAGUA NRO. 7<br>2DA COM SAN FELIPE</div><h1>Formulario de consentimiento informado</h1></header><nav class="toolbar top" aria-label="Acciones"><a class="btn secondary" href="index.html">← Inicio</a><button data-action="save" type="button">Guardar</button><button data-action="open" type="button" class="secondary">Abrir</button><button data-action="print" type="button">Imprimir</button><button data-action="share" type="button">Compartir</button><button data-action="new" type="button" class="secondary">Nuevo</button></nav><p id="status" role="status">Abriendo borrador local…</p><main>
+<section class="panel"><h2>Datos de la diligencia</h2><div class="import"><button id="fill-data" type="button" disabled>Rellenar datos</button><p class="hint">Importa exclusivamente a las personas de sexo femenino registradas en la declaración de víctima o en la minuta de detenidos. La autorización y la firma se registran en este formulario.</p><div id="source-picker" class="source-picker" hidden><label for="source-select">Seleccionar persona</label><select id="source-select"></select><button id="apply-source" type="button">Rellenar datos seleccionados</button></div><p id="import-status" role="status" aria-live="polite"></p></div><div class="grid"><div class="fieldbox"><label for="comuna">Comuna</label><input id="comuna"></div><div class="fieldbox"><label for="fecha_acta">Fecha del formulario</label><input id="fecha_acta" type="date"></div></div><input id="load" type="file" accept=".json,application/json" hidden></section>
+<section class="panel"><h2>Datos de la interesada</h2><p class="legal">En este acto se hace entrega de información referida a los Centros de la Mujer del Servicio Nacional de la Mujer (SERNAMEG):</p><div class="grid"><div class="fieldbox wide"><label for="nombre">Sra. — Nombre completo</label><input id="nombre" type="text"></div><div class="fieldbox "><label for="rut">Cédula de identidad</label><input id="rut" type="text"></div><div class="fieldbox two"><label for="telefonos">Teléfonos</label><input id="telefonos" type="tel"></div><div class="fieldbox wide"><label for="domicilio">Domicilio</label><input id="domicilio" type="text"></div><div class="fieldbox "><label for="parte">Parte</label><input id="parte" type="text"></div><div class="fieldbox two"><label for="delito">Delito</label><input id="delito" type="text"></div><div class="fieldbox "><label for="fecha_denuncia">Fecha denuncia</label><input id="fecha_denuncia" type="date"></div></div><p class="hint">El número de parte se completa manualmente. El delito se obtiene del motivo de detención de la minuta cuando está disponible; revisa que corresponda al mismo procedimiento.</p></section>
+<section class="panel"><h2>Consentimiento informado</h2><p class="legal">La interesada, mediante este escrito, autoriza a Carabineros de Chile a hacer entrega de la información aquí contenida al SERNAM, con la finalidad de que profesionales de dicha institución puedan tomar contacto con la afectada, con el objeto de ofrecer servicios de orientación e información a la víctima.</p><p><strong>¿AUTORIZO LA ENTREGA DE MIS DATOS PERSONALES AL SERNAM?</strong></p><div class="consent-choices"><label class="choice"><input type="radio" name="consent" id="yes" value="si">Sí autoriza</label><label class="choice"><input type="radio" name="consent" id="no" value="no">No autoriza</label><button type="button" id="clear-consent" class="secondary">Sin marcar</button></div><div class="signature"><p><strong>Firma</strong></p><div class="drawing"><canvas id="signature" width="900" height="240" aria-label="Firma manuscrita digital de la interesada"></canvas></div><div class="tools"><button type="button" id="undo" class="secondary">Deshacer</button><button type="button" id="clear-sign" class="secondary">Limpiar</button></div></div></section>
+<section class="panel"><h2>Finalizar formulario</h2><nav class="toolbar" aria-label="Acciones al finalizar"><a class="btn secondary" href="index.html">← Inicio</a><button data-action="save" type="button">Guardar</button><button data-action="open" type="button" class="secondary">Abrir</button><button data-action="print" type="button">Imprimir</button><button data-action="share" type="button">Compartir</button><button data-action="new" type="button" class="secondary">Nuevo</button></nav></section></main><div id="modal" hidden><section class="panel" role="dialog" aria-modal="true" aria-labelledby="modal-title"><h2 id="modal-title"></h2><p id="modal-status" role="status"></p><div id="modal-buttons" class="tools"></div></section></div><div id="print-pages" hidden></div>
+<script>
+'use strict';
+const KEY='acta-consentimiento-informado-draft-v1',VICTIM='acta-victima-draft-v1',MINUTA='acta-minuta-entrega-v1',EPOCH='actas.drafts.reset',TYPE='consentimiento-informado';
+const TITLE='FORMULARIO DE CONSENTIMIENTO INFORMADO',NOTICE="En este acto se hace entrega de información referida a los Centros de la Mujer del Servicio Nacional de la Mujer (SERNAMEG):",BODY="La interesada, mediante este escrito, autoriza a Carabineros de Chile a hacer entrega de la información aquí contenida al SERNAM, con la finalidad de que profesionales de dicha institución puedan tomar contacto con la afectada, con el objeto de ofrecer servicios de orientación e información a la víctima.",QUESTION="¿AUTORIZO LA ENTREGA DE MIS DATOS PERSONALES AL SERNAM?",FIELDS=[["nombre","Sra. — Nombre completo","text","wide"],["rut","Cédula de identidad","text",""],["telefonos","Teléfonos","tel","two"],["domicilio","Domicilio","text","wide"],["parte","Parte","text",""],["delito","Delito","text","two"],["fecha_denuncia","Fecha denuncia","date",""]],MONTHS=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const $=id=>document.getElementById(id),el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e},str=v=>String(v==null?'':v).trim();
+const epoch=()=>{try{return localStorage.getItem(EPOCH)||''}catch(e){return null}};
+const openedEpoch=epoch(),ids=['comuna','fecha_acta'].concat(FIELDS.map(f=>f[0]));let ready=false,busy=false,restoring=false,printURLs=[],signed=false,drawing=false,history=[],pendingSources=[];
+const canvas=$('signature'),pen=canvas.getContext('2d');
+function status(t){$('status').textContent=t}
+function syncButtons(){document.querySelectorAll('[data-action],#fill-data,#apply-source,#source-select,#undo,#clear-sign,#clear-consent,#yes,#no').forEach(b=>b.disabled=!ready||busy);ids.forEach(k=>$(k).disabled=!ready||busy)}
+function localDate(){const d=new Date(),p=n=>('0'+n).slice(-2);return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}
+function getJSON(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
+function validVictim(v){return v&&v.type==='declaracion-victima'&&v.values&&typeof v.values==='object'}
+function validMinuta(m){return m&&m.type==='minuta-entrega-detenido'&&m.general&&Array.isArray(m.detenidos)}
+function validDate(d){return /^\d{4}-\d{2}-\d{2}$/.test(str(d))&&Number(str(d).slice(5,7))>=1&&Number(str(d).slice(5,7))<=12}
+function dateDenuncia(victim){return validVictim(victim)&&validDate(victim.values.fecha_denuncia)?str(victim.values.fecha_denuncia):localDate()}
+function blank(){return {type:TYPE,version:1,institution:ActasConfig.get().institution,values:{comuna:ActasConfig.get().institution.comuna||'San Felipe',fecha_acta:localDate(),fecha_denuncia:dateDenuncia(getJSON(VICTIM))},consent:'',signature:''}}
+function readFile(file,mode){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(r.error||Error('No se pudo leer el archivo.'));if(mode==='text')r.readAsText(file);else r.readAsArrayBuffer(file)})}
+function image(src){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>no(Error('No se pudo abrir la imagen.'));im.src=src})}
+function snap(){history.push({data:pen.getImageData(0,0,canvas.width,canvas.height),signed:signed});if(history.length>20)history.shift()}
+function erase(){pen.clearRect(0,0,canvas.width,canvas.height);signed=false;history=[]}
+function consent(){return $('yes').checked?'si':$('no').checked?'no':''}
+function clearConsent(){ $('yes').checked=false;$('no').checked=false;erase()}
+function snapshot(){const values={};ids.forEach(k=>values[k]=$(k).value);return {type:TYPE,version:1,institution:ActasConfig.institution(),values:values,consent:consent(),signature:signed?canvas.toDataURL('image/png'):''}}
+function validRecord(d){return !!(d&&d.type===TYPE&&d.version===1&&d.values&&typeof d.values==='object'&&!Array.isArray(d.values)&&['','si','no'].indexOf(str(d.consent))>=0&&(!d.signature||ActasConfig.validSignature(d.signature)))}
+function persist(){if(!ready||restoring||epoch()!==openedEpoch)return;try{localStorage.setItem(KEY,JSON.stringify(snapshot()));status('Borrador guardado · '+new Date().toLocaleTimeString('es-CL'))}catch(e){status('No se pudo guardar. Exporte el expediente JSON.')}}
+async function restore(d){if(!validRecord(d))throw Error('Este archivo no corresponde al formulario de consentimiento informado.');restoring=true;try{ActasConfig.setDocumentInstitution(d.institution||ActasConfig.get().institution);ids.forEach(k=>$(k).value=str(d.values[k]));clearConsent();$('yes').checked=d.consent==='si';$('no').checked=d.consent==='no';if(d.signature){const im=await image(d.signature);pen.drawImage(im,0,0,canvas.width,canvas.height);signed=true}$('source-picker').hidden=true;pendingSources=[];$('import-status').textContent='';}finally{restoring=false}}
+function female(sex){return ['femenino','femenina','mujer','f','f.'].indexOf(str(sex).toLocaleLowerCase('es'))>=0}
+function peopleFrom(victim,minuta){
+ const list=[],delito=validMinuta(minuta)?str(minuta.general.motivo):'',fecha= dateDenuncia(victim);
+ function add(key,kind,p){if(!p||!str(p.nombre)||!female(p.sexo))return;list.push({key:key,label:kind+' — '+str(p.nombre),nombre:str(p.nombre),rut:str(p.rut),domicilio:str(p.dom_part),telefonos:[str(p.fono),str(p.celular)].filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i).join(' / '),delito:delito,fecha_denuncia:fecha})}
+ if(validVictim(victim))add('victima','Víctima',victim.values);
+ if(validMinuta(minuta))minuta.detenidos.forEach((p,i)=>add('detenida-'+i,'Detenida '+(i+1),p));
+ return list
+}
+function currentSources(){return peopleFrom(getJSON(VICTIM),getJSON(MINUTA))}
+function applyPerson(p){
+ const hasPrevious=ids.slice(2).some(k=>k!=='fecha_denuncia'&&str($(k).value))||consent()||signed;
+ if(hasPrevious&&!confirm('¿Rellenar con los antecedentes de '+p.nombre+'? Se actualizarán los datos importados y se borrarán la autorización y firma actuales para registrarlas nuevamente.'))return false;
+ const different=!!((str($('nombre').value)&&str($('nombre').value).toLowerCase()!==p.nombre.toLowerCase())||(str($('rut').value)&&str($('rut').value)!==p.rut));
+ ['nombre','rut','domicilio','telefonos','delito','fecha_denuncia'].forEach(k=>$(k).value=p[k]);if(different)$('parte').value='';clearConsent();$('source-picker').hidden=true;pendingSources=[];persist();$('import-status').textContent='Datos importados de '+p.label+'. Revisa el delito y la fecha; selecciona la autorización y solicita su firma.';return true
+}
+function fillData(){if(!ready||busy)return;const list=currentSources();$('source-picker').hidden=true;pendingSources=[];
+ if(!list.length){$('import-status').textContent='No hay víctimas ni detenidas con nombre y sexo femenino registrados en la memoria. Puedes completar el formulario manualmente.';return}
+ if(list.length===1){applyPerson(list[0]);return}
+ pendingSources=list;$('source-select').textContent='';$('source-select').add(new Option('Seleccione una persona…',''));list.forEach(p=>$('source-select').add(new Option(p.label,p.key)));$('source-picker').hidden=false;$('import-status').textContent='Selecciona a la interesada cuyos datos deseas importar.'
+}
+function applySource(){const k=$('source-select').value,old=pendingSources.find(p=>p.key===k),now=currentSources().find(p=>p.key===k);if(!old){$('import-status').textContent='Selecciona una persona.';return}if(!now||now.nombre!==old.nombre||now.rut!==old.rut){fillData();return}applyPerson(now)}
+$('fill-data').onclick=fillData;$('apply-source').onclick=applySource;
+function pt(e){const r=canvas.getBoundingClientRect();return [(e.clientX-r.left)*canvas.width/r.width,(e.clientY-r.top)*canvas.height/r.height]}
+function down(e){if(!ready||busy||drawing)return;e.preventDefault();snap();drawing=true;signed=true;const p=pt(e);pen.strokeStyle='#111';pen.lineWidth=3;pen.lineCap='round';pen.lineJoin='round';pen.beginPath();pen.moveTo(p[0],p[1]);pen.lineTo(p[0]+.1,p[1]+.1);pen.stroke()}
+function move(e){if(!drawing)return;e.preventDefault();const p=pt(e);pen.lineTo(p[0],p[1]);pen.stroke()}
+function up(){if(drawing){drawing=false;persist()}}
+if(window.PointerEvent){canvas.addEventListener('pointerdown',e=>{if(canvas.setPointerCapture)try{canvas.setPointerCapture(e.pointerId)}catch(_){}down(e)});canvas.addEventListener('pointermove',move);canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up)}else{canvas.addEventListener('mousedown',down);window.addEventListener('mousemove',move);window.addEventListener('mouseup',up);const touch=(e,fn)=>{e.preventDefault();if(e.changedTouches.length)fn({clientX:e.changedTouches[0].clientX,clientY:e.changedTouches[0].clientY,preventDefault:()=>{}})};canvas.addEventListener('touchstart',e=>touch(e,down),{passive:false});canvas.addEventListener('touchmove',e=>touch(e,move),{passive:false});canvas.addEventListener('touchend',up);canvas.addEventListener('touchcancel',up)}
+$('undo').onclick=()=>{const prev=history.pop();if(prev){pen.putImageData(prev.data,0,0);signed=prev.signed;persist()}};$('clear-sign').onclick=()=>{snap();pen.clearRect(0,0,canvas.width,canvas.height);signed=false;persist()};
+
+$('clear-consent').onclick=()=>{clearConsent();persist()};
+document.querySelector('main').addEventListener('input',e=>{if(!ready||busy||restoring)return;if(ids.indexOf(e.target.id)>=0&&(consent()||signed)){clearConsent();$('import-status').textContent='Se modificaron los antecedentes. Registra nuevamente la autorización y la firma.'}else if((e.target.id==='yes'||e.target.id==='no')&&signed)erase();persist()});
+document.querySelector('main').addEventListener('change',persist);window.addEventListener('pagehide',persist);
+$('load').onchange=async e=>{if(!e.target.files[0])return;busy=true;syncButtons();try{await restore(JSON.parse(await readFile(e.target.files[0],'text')));persist()}catch(err){alert(err.message)}finally{busy=false;syncButtons();e.target.value=''}};
+function filename(ext){return 'consentimiento_informado_'+localDate()+'.'+ext}
+function download(blob,name){const u=URL.createObjectURL(blob),a=el('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+function clearPrint(){printURLs.forEach(u=>URL.revokeObjectURL(u));printURLs=[];$('print-pages').textContent='';$('print-pages').hidden=true}
+function dateLine(v){const p=validDate(v.fecha_acta)?v.fecha_acta.split('-'):null;return (str(v.comuna)||'________________')+' '+(p?Number(p[2]):'___')+' de '+(p?MONTHS[Number(p[1])-1]:'____________')+' del '+(p?p[0]:'20___')}
+async function makePages(d){
+ const W=703,H=1032,S=2,X=12,R=W-12,TW=R-X,pages=[],v=d.values||{};let c,ctx,y;
+ function font(size=14,bold=false){ctx.font=(bold?'bold ':'')+size+'px Arial, sans-serif';ctx.fillStyle='#111';ctx.textAlign='left';ctx.textBaseline='alphabetic'}
+ function start(){c=document.createElement('canvas');c.width=W*S;c.height=H*S;ctx=c.getContext('2d');ctx.scale(S,S);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);y=12;font()}
+ async function finish(){const b=await new Promise((ok,no)=>c.toBlob(v=>v?ok(v):no(Error('No se pudo generar una página.')),'image/jpeg',.96));pages.push({blob:b,bytes:new Uint8Array(await readFile(b,'buffer')),w:c.width,h:c.height});c.width=c.height=1}
+ async function ensure(h){if(y+h>H-3&&y>12){await finish();start()}}
+ function wrap(t,width,size=14,bold=false){font(size,bold);const rows=[];String(t||'').split(/\r?\n/).forEach(p=>{let l='';p.split(/\s+/).forEach(w=>{if(!w)return;const joined=l?l+' '+w:w;if(ctx.measureText(joined).width<=width){l=joined;return}if(l){rows.push(l);l=''}Array.from(w).forEach(ch=>{if(l&&ctx.measureText(l+ch).width>width){rows.push(l);l=''}l+=ch})});rows.push(l)});return rows}
+ function rule(x,end,top){ctx.strokeStyle='#111';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(end,top);ctx.stroke()}
+ async function paragraph(t,after=17,bold=false){const rows=wrap(t,TW,15,bold);for(const l of rows){await ensure(19);font(15,bold);ctx.fillText(l,X,y+15);y+=19}y+=after}
+ async function row(label,value){const rows=wrap(str(value),TW-133,15);await ensure(Math.min(19*rows.length+12,H-50));font(15);ctx.fillText(label,X,y+15);ctx.fillText(':',X+107,y+15);for(const l of rows){await ensure(19);font(15);ctx.fillText(l,X+126,y+15);y+=19}y+=14}
+ start();const inst=d.institution||{},header=['CARABINEROS DE CHILE',inst.prefectura||'PREFECTURA SIN CONFIGURAR',inst.unidad||'UNIDAD SIN CONFIGURAR'];
+ for(const l of header)for(const row of wrap(l,365,15,true)){font(15,true);ctx.fillText(row,30+(365-ctx.measureText(row).width)/2,y+15);y+=17}
+ y+=13;rule(30,R,y);y+=45;
+ for(const l of wrap(TITLE,TW,16,true)){font(16,true);const w=ctx.measureText(l).width,x=(W-w)/2;ctx.fillText(l,x,y+16);rule(x,x+w,y+18);y+=20}y+=33;
+ for(const l of wrap(dateLine(v),TW,15)){font(15);ctx.fillText(l,R-30-ctx.measureText(l).width,y+15);y+=20}y+=29;
+ await paragraph(NOTICE,14);
+ for(const r of [['Sra.',v.nombre],['Ced. Identidad',v.rut],['Teléfonos',v.telefonos],['Domicilio',v.domicilio],['PARTE',v.parte],['Delito',v.delito],['Fecha',validDate(v.fecha_denuncia)?v.fecha_denuncia.split('-').reverse().join('/'):v.fecha_denuncia]])await row(r[0],r[1]);
+ y+=5;await paragraph(BODY,18);await paragraph(QUESTION,16);
+ await ensure(146);const cx=W*.52;for(const opt of [['si','Sí autoriza'],['no','No autoriza']]){ctx.strokeStyle='#111';ctx.lineWidth=1;ctx.strokeRect(cx,y,15,15);font(14,true);if(d.consent===opt[0])ctx.fillText('X',cx+2.5,y+12.5);font(15);ctx.fillText(opt[1],cx+29,y+13.5);y+=35}
+ y+=13;const sigX=W*.57,sigW=W-sigX-26;if(d.signature){const im=await image(d.signature),scale=Math.min(sigW/im.naturalWidth,50/im.naturalHeight),w=im.naturalWidth*scale,h=im.naturalHeight*scale;ctx.drawImage(im,sigX+(sigW-w)/2,y+(47-h)/2,w,h)}font(15);ctx.fillText('Firma',sigX-55,y+49);rule(sigX,sigX+sigW,y+52);y+=57;await finish();return pages
+}
+    function assemblePrintPDF(pages) {
+      const enc = new TextEncoder();
+      const chunks = [];
+      const offsets = [0];
+      let length = 0;
+      
+      const add = x => {
+        const b = typeof x === 'string' ? enc.encode(x) : x;
+        chunks.push(b);
+        length += b.length;
+      };
+      
+      const obj = (i, body) => {
+        offsets[i] = length;
+        add(`${i} 0 obj\n`);
+        add(body);
+        add('\nendobj\n');
+      };
+      
+      add('%PDF-1.4\n');
+      obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+      obj(2, `<< /Type /Pages /Count ${pages.length} /Kids [${pages.map((_, i) => `${3 + i * 3} 0 R`).join(' ')}] >>`);
+      
+      pages.forEach((p, i) => {
+        const id = 3 + i * 3;
+        obj(id, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.276 841.89] /Resources << /XObject << /Im0 ${id + 1} 0 R >> >> /Contents ${id + 2} 0 R >>`);
+        offsets[id + 1] = length;
+        add(`${id + 1} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.bytes.length} >>\nstream\n`);
+        add(p.bytes);
+        add('\nendstream\nendobj\n');
+        
+        const stream = 'q\n527.244 0 0 773.858 34.016 34.016 cm\n/Im0 Do\nQ\n';
+        obj(id + 2, `<< /Length ${enc.encode(stream).length} >>\nstream\n${stream}endstream`);
+      });
+      
+      const xref = length;
+      add(`xref\n0 ${offsets.length}\n0000000000 65535 f \n`);
+      for (let i = 1; i < offsets.length; i++) {
+        add(`${String(offsets[i]).padStart(10, '0')} 00000 n \n`);
+      }
+      add(`trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+      
+      return new Blob(chunks, { type: 'application/pdf' });
+    }
+    
+
+
+
+function showModal(title,message){$('modal-title').textContent=title;$('modal-status').textContent=message;$('modal-buttons').textContent='';$('modal').hidden=false}
+function modalButton(label,fn){const b=el('button','',label);b.type='button';b.onclick=fn;$('modal-buttons').appendChild(b);return b}
+function closeModal(){$('modal').hidden=true}
+async function output(action){busy=true;syncButtons();persist();showModal(action==='print'?'Imprimir acta':'Compartir acta','Generando PDF…');try{const pages=await makePages(snapshot()),pdf=assemblePrintPDF(pages);if(action==='print'){clearPrint();for(const p of pages){const u=URL.createObjectURL(p.blob);printURLs.push(u);const im=await image(u);$('print-pages').appendChild(im)}$('print-pages').hidden=false;$('modal-status').textContent='Documento listo para imprimir.';modalButton('Imprimir',()=>{closeModal();window.print()});modalButton('Descargar PDF',()=>download(pdf,filename('pdf')));modalButton('Cerrar',()=>{closeModal();clearPrint()})}else{let file,native=false;try{file=new File([pdf],filename('pdf'),{type:'application/pdf'});native=!!navigator.share&&!!navigator.canShare&&navigator.canShare({files:[file]})}catch(e){}$('modal-status').textContent=native?'PDF listo. Seleccione Compartir PDF.':'PDF listo. Descárguelo y adjúntelo en WhatsApp, correo u otra aplicación.';if(native)modalButton('Compartir PDF',async()=>{try{await navigator.share({files:[file],title:'Formulario de consentimiento informado'})}catch(e){if(e.name!=='AbortError')$('modal-status').textContent='No se pudo compartir. Puede descargar el PDF.'}});modalButton('Descargar PDF',()=>download(pdf,filename('pdf')));modalButton('Ver PDF',()=>{const u=URL.createObjectURL(pdf);window.open(u,'_blank');setTimeout(()=>URL.revokeObjectURL(u),120000)});modalButton('Cerrar',closeModal)}}catch(e){$('modal-status').textContent='No se pudo generar el PDF: '+e.message;modalButton('Cerrar',closeModal)}finally{busy=false;syncButtons()}}
+
+document.querySelectorAll('[data-action]').forEach(b=>b.onclick=async()=>{if(!ready||busy)return;const action=b.getAttribute('data-action');if(action==='open')$('load').click();else if(action==='save'){persist();download(new Blob([JSON.stringify(snapshot())],{type:'application/json'}),filename('json'))}else if(action==='new'){if(!confirm('¿Crear un nuevo formulario y borrar el borrador actual?'))return;busy=true;syncButtons();try{await restore(blank());persist()}catch(e){alert(e.message)}finally{busy=false;syncButtons()}}else output(action)});
+syncButtons();(async()=>{await ActasConfig.ready;if(epoch()!==openedEpoch){location.reload();return}const d=getJSON(KEY);await restore(validRecord(d)?d:blank());ready=true;syncButtons();persist()})().catch(e=>status('No se pudo abrir el borrador. '+e.message));if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>
