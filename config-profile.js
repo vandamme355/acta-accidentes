@@ -3,11 +3,11 @@
 'use strict';
 const KEY='actas.config.v60';
 // Solo los borradores activos de las actas y del set fotográfico, no la configuración ni las preferencias PDF.
-const DRAFT_KEYS = ['acta-accidentes-draft-v18','acta-victima-draft-v1','acta-minuta-entrega-v1','acta-salud-draft-v1','acta-especies-draft-v1','acta-personal-carabineros-draft-v1','acta-fuerza-cosas-draft-v1','acta-entrada-registro-draft-v1','acta-derechos-detenido-v1','acta-denuncia-escrito-draft-v1','acta-testigo-draft-v1','acta-fotografico-draft-v1'];
+const DRAFT_KEYS = ['acta-accidentes-draft-v18','acta-victima-draft-v1','acta-minuta-entrega-v1','acta-salud-draft-v1','acta-especies-draft-v1','acta-personal-carabineros-draft-v1','acta-fuerza-cosas-draft-v1','acta-entrada-registro-draft-v1','acta-derechos-detenido-v1','acta-denuncia-escrito-draft-v1','acta-testigo-draft-v1','acta-suspension-condicional-draft-v1','acta-fotografico-draft-v1'];
 const DRAFT_RESET_KEY = 'actas.drafts.reset';
 function draftEpoch(){try{return localStorage.getItem(DRAFT_RESET_KEY)||''}catch(e){return ''}}
 const openedDraftEpoch=draftEpoch();
-const isActPage=/^(accidentes|victima|testigo|minuta|salud|especies|personal|fuerza|entrada|derechos|fotografico)\.html$/.test(location.pathname.split('/').pop());
+const isActPage=/^(suspension|accidentes|victima|testigo|minuta|salud|especies|personal|fuerza|entrada|derechos|fotografico)\.html$/.test(location.pathname.split('/').pop());
 let refreshingDraft=false;
 function refreshStaleDraft(){
  if(!isActPage||openedDraftEpoch===draftEpoch()||refreshingDraft)return;
